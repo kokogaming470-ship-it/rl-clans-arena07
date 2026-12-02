@@ -1,82 +1,103 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAR System Master Control</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAR System - Gemini AI Pro</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#06080c;color:#f3f4f6;font-family:Tahoma,sans-serif}
-#app{max-width:800px;margin:0 auto;padding:10px}
-.card{background:#11141d;border:1px solid #283042;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 10px 40px #000}
+*{box-sizing:border-box}body{margin:0;background:#06080c;color:#f3f4f6;font-family:Tahoma,Arial,sans-serif}
+#app{max-width:850px;margin:0 auto;padding:12px}
+.card{background:#11141d;border:1px solid #283042;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 10px 40px #000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 h3{margin:0 0 10px;font-size:18px;color:#e8c872;display:flex;align-items:center;gap:8px}
 label{display:block;font-size:13px;margin:8px 0 3px;color:#a79f89}
-input,select{width:100%;padding:10px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
+input[type=text],input[type=number],input[type=password],select{width:100%;padding:10px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
+input[type=color]{width:100%;height:36px;border:0;background:none;cursor:pointer}
 .btns{display:flex;gap:8px;margin-top:10px}
-button{flex:1;padding:12px 6px;font:inherit;font-size:15px;font-weight:bold;border:0;border-radius:10px;cursor:pointer;transition:0.2s}
+button{flex:1;padding:12px 10px;font:inherit;font-size:15px;font-weight:bold;border:0;border-radius:10px;cursor:pointer;transition:0.2s}
 button:active{transform:scale(0.96)}
-button.g{background:#10b981}button.r{background:#ef4444}button.o{background:#f59e0b}button.n{background:#4b5563}
+button.g{background:#10b981;color:#fff}button.r{background:#ef4444;color:#fff}button.o{background:#f59e0b;color:#fff}button.n{background:#4b5563}
 #st{position:sticky;top:0;z-index:999;background:#e8c872;color:#000;padding:10px;text-align:center;font-weight:900;border-radius:0 0 10px 10px}
-/* CMD Log Style */
-#cmd{margin-top:10px;padding:12px;background:#000;border-radius:8px;border:1px solid #10b98144;color:#10b981;font-family:monospace;font-size:12px;height:120px;overflow-y:auto;line-height:1.6;white-space:pre-wrap}
-#dragBox{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:400px;height:100px;background:rgba(232,200,114,0.2);border:2px dashed #e8c872;z-index:10000;display:none;align-items:center;justify-content:center;cursor:move}
+#pv{width:100%;aspect-ratio:1300/150;border:0;border-radius:10px;background:#05070b}
+#cm{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9999}
+#cm .box{background:#151a24;border-radius:14px;padding:16px;width:min(340px,94vw);text-align:center}
+#cv{width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/20px 20px}
+/* CMD Terminal Log Style */
+#cmd{margin-top:10px;padding:12px;background:#000;border-radius:8px;border:1px solid #10b98144;color:#10b981;font-family:monospace;font-size:12.5px;height:160px;overflow-y:auto;line-height:1.6;white-space:pre-wrap;text-align:left;direction:ltr}
+#dragBox{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:400px;height:100px;background:rgba(232,200,114,0.3);border:2px dashed #e8c872;z-index:10000;display:none;align-items:center;justify-content:center;cursor:move;user-select:none}
 #dragBox b{background:#000;padding:5px 15px;border-radius:6px;color:#e8c872}
+.hint{font-size:12px;opacity:0.75;line-height:1.6}
 video#v_preview{width:100%;border-radius:8px;background:#000;margin-bottom:10px;display:none}
 </style></head><body>
 
-<div id="st">🔘 النظام جاهز وبانتظار البث</div>
-
 <div id="app">
-    <div class="card">
-        <h3>📺 التحكم في البث المباشر (شغال تماماً)</h3>
-        <video id="v_preview" autoplay muted playsinline></video>
-        <div class="btns">
-            <button class="g" id="lgo">▶ ابدأ الشير (تشغيل كلي)</button>
-            <button class="r" id="lsp">⏹ إنهاء البث</button>
-        </div>
-        <div id="lin" style="font-size:12px;opacity:0.6;margin-top:5px">الحالة: لا يوجد بث</div>
-    </div>
+<a href="/" style="color:#ffd666">← رجوع للموقع</a><div id="st" style="margin-top:8px">⏳ جاري تحميل النظام...</div>
+<div class="card"><iframe id="pv" src="/overlay.html?bg=1"></iframe></div>
+<div class="card" id="pw" style="display:none"><label>الباسورد</label><input type="password" id="pwi"><div class="btns"><button id="pwb" class="g">دخول</button></div></div>
 
-    <div class="card">
-        <h3>🎨 ربط الألوان (ضروري للذكاء)</h3>
-        <div class="grid">
-            <div>
-                <label>الكلان اللي لابس (أزرق)</label>
-                <select id="mapBlue"><option value="a">فريق 1</option><option value="b" selected>فريق 2</option></select>
-            </div>
-            <div>
-                <label>الكلان اللي لابس (برتقالي)</label>
-                <select id="mapOrange"><option value="a" selected>فريق 1</option><option value="b">فريق 2</option></select>
-            </div>
-        </div>
-        <div class="hint" style="font-size:11px;margin-top:5px;opacity:0.7">النظام هيقرأ أرقام اللعبة ويزود للكلان اللي انت اخترته هنا.</div>
-    </div>
+<!-- أسامي الكلانات واللوجوهات (تم إعادتها بالكامل) -->
+<div class="grid" id="teams"></div>
 
-    <div class="card">
-        <h3>🎛 شاشة الناس والتحريك</h3>
-        <div class="btns">
-            <button class="g" id="goGame">🎮 وضع اللعبة</button>
-            <button class="o" id="goVar">🎬 وضع VAR</button>
-        </div>
-        <div class="btns">
-            <button class="n" id="btnDrag">🔄 تحريك وتكبير السكور</button>
-            <button class="g" id="btnSavePos" style="display:none">✅ حفظ المكان</button>
-        </div>
-        <div id="scaleControl" class="btns" style="display:none">
-            <button class="n" onclick="adjScale(0.1)">➕ تكبير</button>
-            <button class="n" onclick="adjScale(-0.1)">➖ تصغير</button>
-        </div>
+<!-- التحكم في البث -->
+<div class="card">
+    <h3>📺 سكرين الماتش (بث مباشر وبطولة)</h3>
+    <video id="v_preview" autoplay muted playsinline></video>
+    <div class="btns">
+        <button class="g" id="lgo">▶ ابدأ الشير (صوت وصورة)</button>
+        <button class="r" id="lsp">⏹ إنهاء البث</button>
     </div>
-
-    <div class="card">
-        <h3>🤖 مراقب الأخطاء والذكاء (Log)</h3>
-        <div id="cmd">[System] Waiting for stream...</div>
-    </div>
-    
-    <!-- الأجزاء الأصلية الخاصة بك بالكامل -->
-    <div class="card"><h3>📅 إدارة النتائج والمواعيد</h3><div id="mgl"></div></div>
+    <div id="lin" class="hint" style="margin-top:6px">البث متوقف. اختر "Share audio" ليصل الصوت للمشاهدين.</div>
 </div>
+
+<!-- إعدادات الذكاء الاصطناعي (Gemini API) -->
+<div class="card">
+    <h3>🤖 نظام الذكاء الاصطناعي (Gemini Vision AI)</h3>
+    <label>Google Gemini API Key</label>
+    <input type="password" id="geminiKey" placeholder="AIzaSy...">
+    <div class="grid" style="margin-top:10px">
+        <div><label>الفريق اللي لابس (أزرق) في اللعبة</label><select id="mapBlue"><option value="a">فريق 1</option><option value="b" selected>فريق 2</option></select></div>
+        <div><label>الفريق اللي لابس (برتقالي) في اللعبة</label><select id="mapOrange"><option value="a" selected>فريق 1</option><option value="b">فريق 2</option></select></div>
+    </div>
+    <div class="btns" style="margin-top:12px">
+        <button class="g" id="startGemini">🚀 تشغيل المراقبة الذكية (Gemini)</button>
+        <button class="r" id="stopGemini">⏹ إيقاف الذكاء</button>
+    </div>
+    <label style="margin-top:10px">شاشة الـ CMD (أخطاء وحالة الذكاء الاصطناعي):</label>
+    <div id="cmd">[System] Ready. Enter Gemini API Key, start stream, and click Start AI.</div>
+</div>
+
+<!-- التحكم في الشاشة والتايمر -->
+<div class="card">
+    <h3>⏱ الفترة والتايمر</h3>
+    <select id="per"><option value="">بدون</option><option>1ST HALF</option><option>2ND HALF</option><option>HALF TIME</option><option>FULL TIME</option><option>OVER TIME</option></select>
+    <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1"><label>دقائق</label><input type="number" id="tm" value="5" min="0"></div>
+        <div style="flex:1"><label>ثواني</label><input type="number" id="ts" value="0" min="0" max="59"></div>
+    </div>
+    <div class="btns">
+        <button class="n" id="tset">ضبط</button>
+        <button class="g" id="tgo">تشغيل</button>
+        <button class="r" id="tstop">إيقاف</button>
+    </div>
+    <div class="btns">
+        <button class="o" id="ot">🔥 ابدأ OVER TIME</button>
+        <button class="n" id="btnDrag">🔄 تحريك السكور بورد</button>
+        <button class="g" id="btnSavePos" style="display:none">✅ تثبيت المكان</button>
+    </div>
+    <div class="hint" id="clock" style="margin-top:8px;font-weight:bold;color:#e8c872">05:00</div>
+</div>
+
+<div class="card"><h3>📰 نشر خبر</h3><input type="text" id="nws" maxlength="200" placeholder="اكتب الخبر..."><div class="btns"><button class="g" id="nwb">نشر الخبر</button></div></div>
+<div class="card"><h3>⚽ الهدافين والنقاط</h3><div style="display:flex;gap:6px"><input type="text" id="sn" placeholder="اللاعب"><input type="text" id="sc" placeholder="الكلان"><input type="number" id="sg" value="1" min="0" style="width:80px"></div><div class="btns"><button class="g" id="sadd">حفظ / إضافة</button></div><div id="scl"></div></div>
+<div class="card"><h3>📅 إدارة المواعيد</h3><div id="mgl"></div></div>
+</div>
+
+<!-- نافذة قص اللوجو -->
+<div id="cm"><div class="box"><canvas id="cv" width="240" height="240"></canvas>
+<label>تكبير / تحريك</label><input type="range" id="cz" min=".5" max="3" step=".01" value="1" style="width:100%">
+<div class="btns"><button class="g" id="cok">تطبيق</button><button class="n" id="cno">إلغاء</button></div></div></div>
 
 <div id="dragBox"><b>اسحب السكور بورد هنا</b></div>
 
 <script>
-var $=function(i){return document.getElementById(i)},pass=localStorage.getItem('pw')||'',S={a:{s:0,n:'T1'},b:{s:0,n:'T2'},t:{run:true,base:300,at:Date.now()},pos:'tc',view:'game',scale:1,ev:null};
+var $=function(i){return document.getElementById(i)}, pass=localStorage.getItem('pw')||'', S={a:{n:'T1',c:'MAR',s:0,lv:0,k:'#e11d48'}, b:{n:'T2',c:'EGY',s:0,lv:0,k:'#fbbf24'}, t:{base:300,run:false,at:0,down:true}, lbl:'', per:'', add:0, go:true, ev:null, pos:'tc', scale:1 };
+var srv=Date.now(), recv=Date.now(), tm, cimg, ck;
 
 function log(m, type='info'){
     var c=$('cmd'), d=new Date().toLocaleTimeString();
@@ -85,119 +106,240 @@ function log(m, type='info'){
     c.scrollTop = c.scrollHeight;
 }
 
-async function sync(){
-    try{ 
-        let r = await fetch('/api/vs',{method:'POST',headers:{"Content-Type":"application/json","x-pass":pass},body:JSON.stringify({state:S})});
-        if(r.status===401) log("خطأ: الباسورد مطلوب!","err");
-    }catch(e){ log("خطأ في الاتصال بالسيرفر","err"); }
+try{ pass = localStorage.getItem('pw')||''; if(localStorage.getItem('gemini_key')) $('geminiKey').value = localStorage.getItem('gemini_key'); }catch(e){}
+
+async function api(u,body){
+  var r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-pass':pass},body:JSON.stringify(body)});
+  if(r.status===401){$('pw').style.display='block'; throw new Error('الباسورد غير صحيح أو مطلوب');}
+  var j=await r.json(); if(j.error) throw new Error(j.error); return j;
 }
 
-// ---- WebRTC Handshake (تم الإصلاح ليعمل 100% ويشاهد الناس البث) ----
-var ls=null, pcs={}, ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-async function lpoll(){
-    try{
-        var j=await (await fetch('/api/live?joins=1')).json();
-        for(var v of (j.joins||[])){
-            if(pcs[v]) pcs[v].close();
-            var p=new RTCPeerConnection(ICE);
-            ls.getTracks().forEach(t=>p.addTrack(t,ls));
-            pcs[v]=p;
-            await p.setLocalDescription(await p.createOffer());
-            await fetch('/api/live',{method:'POST',headers:{"Content-Type":"application/json"},body:JSON.stringify({op:'offer',vid:v,sdp:p.localDescription.sdp})});
-            log("مشاهد جديد متصل بالبث");
-        }
-        for(var k in (j.answers||{})){ if(pcs[k]) pcs[k].setRemoteDescription({type:'answer',sdp:j.answers[k]}).catch(()=>{}); }
-        $('lin').textContent = "الحالة: البث مباشر ومستقر (مشاهدين متصلين)";
-    }catch(e){}
+async function save(now){
+  try{
+    var j=await api('/api/vs',{state:S});
+    S.t=j.state.t; S.ev=j.state.ev; srv=j.now; recv=Date.now();
+    $('st').textContent="✅ تم التحديث بنجاح للجمهور";
+  }catch(e){ $('st').textContent="❌ خطأ: "+e.message; }
 }
 
-// ---- بدء العمل الكلي ----
-$('lgo').onclick=async()=>{
-    try{
-        ls=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
-        $('v_preview').srcObject=ls; $('v_preview').style.display='block';
-        await fetch('/api/live',{method:'POST',headers:{"Content-Type":"application/json"},body:JSON.stringify({op:'start',title:'ماتش مباشر'})});
-        ls.getVideoTracks()[0].onended=stopAll;
-        setInterval(lpoll,1500);
-        log("تم بدء البث بنجاح والناس تقدر تشوفه الآن");
-        startSmartEye();
-    }catch(e){ log("فشل بدء البث: "+e.message, "err"); }
+// ==== بناء واجهة الفرق واللوجوهات الأصلية ====
+function build(){
+  var h='';
+  ['a','b'].forEach(function(k,i){
+    h+='<div class="card"><h3>فريق '+(i+1)+' ('+k.toUpperCase()+')</h3>'+
+    '<label>اسم الكلان</label><input type="text" data-k="'+k+'" data-f="n">'+
+    '<label>كود الدولة / اختصار</label><input type="text" data-k="'+k+'" data-f="c">'+
+    '<label>لون الفريق</label><input type="color" data-k="'+k+'" data-f="k">'+
+    '<label>لوجو الكلان (صورة)</label><input type="file" accept="image/*" data-k="'+k+'" class="fl">'+
+    '<div class="btns" style="margin-top:10px"><button class="g" data-k="'+k+'" data-d="1">+ جول</button><button class="r" data-k="'+k+'" data-d="-1">−</button><button class="n" data-k="'+k+'" data-z="1">تصفير</button></div></div>';
+  });
+  $('teams').innerHTML=h;
+
+  document.querySelectorAll('input[data-f]').forEach(function(e){
+    e.value = S[e.dataset.k][e.dataset.f];
+    e.oninput = function(){ S[e.dataset.k][e.dataset.f]=e.value; save(); };
+  });
+  document.querySelectorAll('button[data-d]').forEach(function(b){
+    b.onclick = function(){
+      var k=b.dataset.k, d=+b.dataset.d;
+      if(d>0){ S[k].s++; S.ev={id:Date.now(), type:'goal', k:k}; log("هدف يدوي لفريق "+k.toUpperCase(),"goal"); }
+      else { S[k].s=Math.max(0, S[k].s-1); }
+      save(1);
+    }
+  });
+  document.querySelectorAll('button[data-z]').forEach(function(b){
+    b.onclick = function(){ S[b.dataset.k].s=0; save(1); log("تم تصفير نقاط فريق "+b.dataset.k.toUpperCase()); }
+  });
+  document.querySelectorAll('.fl').forEach(function(e){
+    e.onchange = function(){
+      var f=e.files[0]; if(!f)return; var r=new FileReader();
+      r.onload=function(){cimg=new Image(); cimg.onload=function(){ck=e.dataset.k; $('cz').value=1; $('cm').style.display='flex'; paint($('cv'),240)}; cimg.src=r.result;};
+      r.readAsDataURL(f); e.value='';
+    }
+  });
+}
+
+function paint(cv,sz){
+  var z=+$('cz').value, m=Math.min(cimg.width,cimg.height), side=m/z;
+  cv.width=cv.height=sz; var g=cv.getContext('2d'); g.clearRect(0,0,sz,sz);
+  g.save(); g.beginPath(); g.arc(sz/2,sz/2,sz/2,0,7); g.clip();
+  g.drawImage(cimg,0,0,side,side,0,0,sz,sz); g.restore();
+}
+$('cz').oninput=function(){paint($('cv'),240)};
+$('cno').onclick=function(){$('cm').style.display='none'};
+$('cok').onclick=async function(){
+  var o=document.createElement('canvas'); paint(o,300); $('cm').style.display='none';
+  try{ await api('/api/vs?logo='+ck,{data:o.toDataURL('image/png')}); S[ck].lv=Date.now(); save(1); log("تم تحديث لجو فريق "+ck.toUpperCase()); }catch(e){log("خطأ في رفع اللوجو: "+e.message,"err");}
 };
-function stopAll(){ location.reload(); }
-$('lsp').onclick=stopAll;
 
-// ---- التحكم بالماوس (تحريك السكور بورد) ----
+$('pwb').onclick=function(){ pass=$('pwi').value; localStorage.setItem('pw', pass); $('pw').style.display='none'; save(); };
+
+// ==== التايمر والقرارات ====
+function freeze(){if(S.t.run){S.t.base=rem();S.t.run=false}}
+function start(){if(!S.t.run){S.t.at=Date.now();S.t.run=true}}
+function el(){var t=S.t; return t.run?(Date.now()-t.at)/1000:0}
+function rem(){var t=S.t; return Math.max(0, Math.floor(t.down ? t.base-el() : t.base+el()))}
+function fmt(v){return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+
+$('tm').value=5; $('ts').value=0;
+$('tset').onclick=function(){ S.t.run=false; S.t.base=(+$('tm').value*60)+(+$('ts').value); save(1); log("تم ضبط التايمر"); };
+$('tgo').onclick=function(){ start(); save(1); log("تم تشغيل التايمر"); };
+$('tstop').onclick=function(){ freeze(); save(1); log("تم إيقاف التايمر مؤقتاً"); };
+$('ot').onclick=function(){ S.per='OVER TIME'; S.t.run=false; S.t.down=true; S.t.base=300; S.ev={id:Date.now(),type:'text',txt:'OVER TIME'}; save(1); log("بدء الـ Over Time"); };
+
+// ==== تحريك السكور بورد بالماوس ====
 var drg=false;
-$('btnDrag').onclick=()=>{ $('dragBox').style.display='flex'; $('btnSavePos').style.display='block'; $('scaleControl').style.display='flex'; drg=true; };
-function adjScale(v){ S.scale=Math.max(0.5, S.scale+v); $('dragBox').style.transform=`translate(-50%,-50%) scale(${S.scale})`; }
+$('btnDrag').onclick=()=>{ $('dragBox').style.display='flex'; $('btnSavePos').style.display='block'; drg=true; log("وضع تحريك السكور بورد مفعل"); };
 $('btnSavePos').onclick=()=>{
     var r=$('dragBox').getBoundingClientRect();
     S.posX=Math.round((r.left/innerWidth)*100); S.posY=Math.round((r.top/innerHeight)*100);
-    sync(); $('dragBox').style.display='none'; $('btnSavePos').style.display='none'; $('scaleControl').style.display='none'; drg=false;
-    log("تم حفظ مكان وحجم السكور بورد الجديد للجمهور");
+    save(1); $('dragBox').style.display='none'; $('btnSavePos').style.display='none'; drg=false;
+    log("تم حفظ مكان السكور بورد الجديد للجمهور");
 };
 $('dragBox').onmousedown=()=>{drg=true};
 document.onmousemove=(e)=>{if(drg){$('dragBox').style.left=e.clientX+'px'; $('dragBox').style.top=e.clientY+'px'}};
 document.onmouseup=()=>{drg=false};
 
-// ---- أوضاع الشاشة ----
-$('goGame').onclick=()=>{ S.view='game'; S.ev={id:Date.now(),type:'text',txt:'LIVE'}; sync(); log("تحويل شاشة الناس لوضع: اللعبة"); };
-$('goVar').onclick=()=>{ S.view='var'; S.ev={id:Date.now(),type:'text',txt:'VAR CHECK'}; sync(); log("تحويل شاشة الناس لوضع: VAR CHECK","goal"); };
-
-// ---- الذكاء الاصطناعي (The Smart Eye) ----
-var worker=null, ocrOn=false;
-async function startSmartEye(){
-    log("جاري تحميل محرك القراءة (Tesseract)...");
-    if(!window.Tesseract){
-        var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-        await new Promise(ok=>s.onload=ok); document.head.appendChild(s);
+// ==== ويب آر تي سي (توصيل البث للناس) ====
+var ls=null, vEl=null, pcs={}, lt, ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+async function lpoll(){
+  try{
+    var j=await (await fetch('/api/live?joins=1')).json();
+    for(var v of (j.joins||[])){
+      if(pcs[v]) pcs[v].close();
+      var p=new RTCPeerConnection(ICE);
+      ls.getTracks().forEach(t=>p.addTrack(t,ls));
+      pcs[v]=p;
+      await p.setLocalDescription(await p.createOffer());
+      await fetch('/api/live',{method:'POST',headers:{"Content-Type":"application/json"},body:JSON.stringify({op:'offer',vid:v,sdp:p.localDescription.sdp})});
+      log("مشاهد جديد اتصل بالبث");
     }
-    if(!worker){
-        worker = await Tesseract.createWorker('eng');
-        await worker.setParameters({ tessedit_char_whitelist: '0123456789:' });
-    }
-    ocrOn=true; log("العين الذكية تعمل الآن.. تراقب HUD اللعبة في الأعلى");
-    runOCR();
+    for(var k in (j.answers||{})){ if(pcs[k]) pcs[k].setRemoteDescription({type:'answer',sdp:j.answers[k]}).catch(()=>{}); }
+    $('lin').textContent = "الحالة: البث مباشر ومستقر (مشاهدين متصلين)";
+  }catch(e){}
 }
 
-async function runOCR(){
-    if(!ocrOn || !ls) return;
+// ==== بدء العمل الكلي ====
+$('lgo').onclick=async()=>{
     try{
-        var v=$('v_preview'), W=v.videoWidth, H=v.videoHeight;
-        var canvas=document.createElement('canvas');
-        canvas.width=W*0.3; canvas.height=H*0.1;
-        var ctx=canvas.getContext('2d');
-        ctx.drawImage(v, W*0.35, 0, W*0.3, H*0.1, 0, 0, canvas.width, canvas.height);
-        
-        var res = await worker.recognize(canvas);
-        var txt = res.data.text.replace(/\s+/g,' ');
-        
-        var m = txt.match(/(\d{1,2}).*?(\d{1,2}:\d{2}).*?(\d{1,2})/);
-        if(m){
-            var blueScore = parseInt(m[1]), orangeScore = parseInt(m[3]);
-            var targetBlue = $('mapBlue').value, targetOrange = $('mapOrange').value;
-            
-            if(blueScore > S[targetBlue].s){
-                S[targetBlue].s = blueScore;
-                S.ev = {id:Date.now(), type:'goal', k:targetBlue};
-                sync(); log(`⚽ هدف مكتشف للأزرق! تم التحديث لـ ${targetBlue}`,"goal");
+        ls=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
+        vEl=$('v_preview'); vEl.srcObject=ls; vEl.style.display='block';
+        await fetch('/api/live',{method:'POST',headers:{"Content-Type":"application/json"},body:JSON.stringify({op:'start',title:'ماتش مباشر'})});
+        ls.getVideoTracks()[0].onended=stopAll;
+        setInterval(lpoll,1500);
+        log("تم بدء البث بنجاح والناس تقدر تشوفه الآن");
+    }catch(e){ log("فشل بدء البث: "+e.message, "err"); }
+};
+function stopAll(){ location.reload(); }
+$('lsp').onclick=stopAll;
+
+// ==== الذكاء الاصطناعي (Google Gemini Vision API Integration) ====
+var geminiActive=false, lastAiCheck=0;
+$('startGemini').onclick=async()=>{
+    var key = $('geminiKey').value.trim();
+    if(!key){ alert('أدخل مفتاح Gemini API Key أولاً!'); log('خطأ: لم يتم إدخال Gemini API Key','err'); return; }
+    if(!vEl){ alert('ابدأ الشير الأول!'); log('خطأ: يجب بدء البث (الشير) أولاً لكي يرى الذكاء الاصطناعي الشاشة','err'); return; }
+
+    localStorage.setItem('gemini_key', key);
+    geminiActive=true;
+    log('🚀 تم تفعيل نظام Gemini Vision AI بنجاح! جاري مراقبة اللعبة...', 'goal');
+    geminiLoop();
+};
+$('stopGemini').onclick=()=>{ geminiActive=false; log('⏹ تم إيقاف نظام الذكاء الاصطناعي'); };
+
+async function geminiLoop(){
+    if(!geminiActive || !vEl) return;
+    var now = Date.now();
+    if(now - lastAiCheck > 3000){ // كل 3 ثوانٍ يرسل لقطة لـ Gemini
+        lastAiCheck = now;
+        try{
+            log('📸 التقاط لقطة شاشة وإرسالها إلى Gemini API...');
+            var canvas=document.createElement('canvas'), W=vEl.videoWidth, H=vEl.videoHeight;
+            if(!W || !H) throw new Error('فيديو الشير غير متاح');
+
+            // قص منطقة الـ HUD العلوية في اللعبة بدقة
+            canvas.width = 600; canvas.height = 120;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(vEl, W*0.3, 0, W*0.4, H*0.15, 0, 0, canvas.width, canvas.height);
+
+            var b64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+            var key = $('geminiKey').value.trim();
+
+            var promptText = "Analyze this Rocket League match scoreboard image. Return STRICT JSON only with keys: \"blue_score\" (integer), \"orange_score\" (integer), \"time\" (string mm:ss), \"is_replay\" (boolean). No markdown, no extra text.";
+
+            var resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: promptText },
+                            { inline_data: { mime_type: "image/jpeg", data: b64 } }
+                        ]
+                    }]
+                })
+            });
+
+            var data = await resp.json();
+            if(data.error) throw new Error(data.error.message);
+
+            var rawText = data.candidates[0].content.parts[0].text.trim();
+            rawText = rawText.replace(/```json/g,'').replace(/```/g,'').trim();
+            var parsed = JSON.parse(rawText);
+
+            log(`🤖 رد Gemini: الأزرق=${parsed.blue_score} | البرتقالي=${parsed.orange_score} | الوقت=${parsed.time} | إعادة=${parsed.is_replay}`);
+
+            var tBlue = $('mapBlue').value, tOrange = $('mapOrange').value;
+
+            // إدارة التايمر والإعادة تلقائياً
+            if(parsed.is_replay){
+                if(S.t.run){ freeze(); log('⏸ توقف الوقت مؤقتاً بسبب الإعادة (Replay)','goal'); }
+            } else {
+                if(!S.t.run && parsed.time){
+                    var parts = parsed.time.split(':');
+                    if(parts.length===2){
+                        var totalSec = (+parts[0])*60 + (+parts[1]);
+                        S.t.base = totalSec; S.t.at = Date.now(); S.t.run = true;
+                    }
+                }
             }
-            if(orangeScore > S[targetOrange].s){
-                S[targetOrange].s = orangeScore;
-                S.ev = {id:Date.now(), type:'goal', k:targetOrange};
-                sync(); log(`⚽ هدف مكتشف للبرتقالي! تم التحديث لـ ${targetOrange}`,"goal");
+
+            // تحديث الأهداف تلقائياً بالملي
+            if(parsed.blue_score > S[tBlue].s){
+                S[tBlue].s = parsed.blue_score;
+                S.ev = { id: Date.now(), type: 'goal', k: tBlue };
+                save(1);
+                log(`⚽ تم تسجيل هدف تلقائي للفريق الأزرق (${tBlue.toUpperCase()})!`,'goal');
             }
+            if(parsed.orange_score > S[tOrange].s){
+                S[tOrange].s = parsed.orange_score;
+                S.ev = { id: Date.now(), type: 'goal', k: tOrange };
+                save(1);
+                log(`⚽ تم تسجيل هدف تلقائي للفريق البرتقالي (${tOrange.toUpperCase()})!`,'goal');
+            }
+
+        }catch(err){
+            log('⚠️ خطأ في Gemini API: '+err.message, 'err');
         }
-    }catch(e){}
-    setTimeout(runOCR, 1200);
+    }
+    if(geminiActive) setTimeout(geminiLoop, 1000);
 }
 
-// المواعيد والنتائج (كودك الأصلي)
+// ==== المواعيد والأخبار (أصلية) ====
 async function loadMg(){
-    try{
-        var l=await (await fetch('/api/db?c=schedule')).json();
-        $('mgl').innerHTML = l.map(x=>`<div style="border-bottom:1px solid #222;padding:5px">${x.c1} VS ${x.c2} <button onclick="S.a.n='${x.c1}';S.b.n='${x.c2}';sync();">اختيار للماتش</button></div>`).join('');
-    }catch(e){}
+  try{
+    var l=await (await fetch('/api/db?c=schedule')).json();
+    $('mgl').innerHTML = l.map(x=>`<div style="border-bottom:1px solid #222;padding:6px;display:flex;justify-content:space-between;align-items:center"><span>${x.c1} VS ${x.c2}</span><button class="g" style="flex:none;padding:6px 12px" onclick="S.a.n='${x.c1}';S.b.n='${x.c2}';save(1);log('تم اختيار الماتش: ${x.c1} ضد ${x.c2}')">اختيار للماتش</button></div>`).join('');
+  }catch(e){}
 }
 loadMg();
+
+(async function(){
+  try{
+    var r=await fetch('/api/vs'); var j=await r.json(); if(j.state) S=j.state;
+    build();
+    setInterval(()=>{ $('clock').textContent=fmt(rem()); }, 500);
+    log('النظام جاهز تماماً. قم برفع اللوجوهات، وضع مفتاح Gemini، وابدأ البث.');
+  }catch(e){ log('خطأ في تحميل الحالة الابتدائية: '+e.message, 'err'); }
+})();
 </script></body></html>
