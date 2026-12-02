@@ -7,138 +7,239 @@
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 h3{margin:0 0 6px;font-size:16px;color:#ffd666}label{display:block;font-size:13px;margin:8px 0 2px;opacity:.85}
 input[type=text],input[type=number],input[type=password],select{width:100%;padding:9px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
+input[type=color]{width:100%;height:36px;border:0;background:none}
 .btns{display:flex;gap:6px;margin-top:8px}
-button{flex:1;padding:13px 6px;font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}
+button{flex:1;padding:13px 6px;font:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}
 button.r{background:#dc2626}button.g{background:#16a34a}button.n{background:#4b5563}button.o{background:#ea580c}
-#st{position:sticky;top:0;z-index:999;background:#0b0e14;padding:8px 4px;font-weight:700;border-bottom:2px solid #e8c872;text-align:center}
+#st{position:sticky;top:0;z-index:999;background:#0b0e14;padding:8px 4px;font-weight:700;text-align:center;border-bottom:2px solid #e8c872}
 #pv{width:100%;aspect-ratio:1300/150;border:0;border-radius:10px;background:#05070b}
-#ocrin{margin-top:10px;padding:10px;background:#000;border-radius:8px;color:#2ee67e;font-family:monospace;font-size:13px;border:1px solid #2ee67e33}
-/* نظام السحب والتكبير الجديد */
+#cm{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9999}
+#cm .box{background:#151a24;border-radius:14px;padding:16px;width:min(340px,94vw);text-align:center}
+#cv{width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/20px 20px}
+.hint{font-size:12.5px;opacity:.75;line-height:1.8}
+/* نظام السحب والتكبير المطور */
 #dragBox{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:400px;height:100px;background:rgba(232,200,114,0.2);border:2px dashed #e8c872;z-index:10000;display:none;align-items:center;justify-content:center;cursor:move;user-select:none}
 #dragBox b{background:#000;padding:4px 10px;border-radius:6px;color:#e8c872}
-.hint{font-size:11px;opacity:0.7;margin-top:4px}
 </style></head><body><div id="app">
-<div id="st">⏳ جاري تحميل النظام...</div>
+<a href="/" style="color:#ffd666">← رجوع للموقع</a><div id="st">⏳ النظام جاهز</div>
 <div class="card"><iframe id="pv" src="/overlay.html?bg=1"></iframe></div>
+<div class="card" id="pw" style="display:none"><label>الباسورد</label><input type="password" id="pwi"><div class="btns"><button id="pwb">دخول</button></div></div>
 
-<div class="card"><h3>🎮 التحكم في العرض للناس</h3>
+<!-- تحكم الشاشة للناس -->
+<div class="card"><h3>🎛 التحكم في شاشة الجمهور</h3>
 <div class="btns">
-    <button class="g" id="btnGame">🎮 وضع اللعبة</button>
-    <button class="o" id="btnVar">🎬 وضع VAR</button>
-    <button class="n" id="btnOther">📺 شاشة الانتظار</button>
+    <button class="g" id="btnGame">🎮 وضع اللعبة (LIVE)</button>
+    <button class="o" id="btnVar">🎬 وضع VAR CHECK</button>
 </div>
 <div class="btns">
-    <button class="n" id="startDrag">🔄 تحريك وتغيير حجم السكور</button>
-    <button class="g" id="savePos" style="display:none">✅ حفظ المكان والحجم</button>
+    <button class="n" id="startDrag">🔄 ضبط مكان وحجم السكور</button>
+    <button class="g" id="savePos" style="display:none">✅ حفظ وتطبيق</button>
 </div>
 <div class="btns" id="scaleBtns" style="display:none">
     <button class="n" onclick="changeScale(0.1)">➕ تكبير</button>
     <button class="n" onclick="changeScale(-0.1)">➖ تصغير</button>
-</div></div>
+</div>
+</div>
 
-<div class="card"><h3>🤖 المراقبة الذكية (Auto Score)</h3>
-<div class="btns"><button class="g" id="ocrgo">🤖 ابدأ المراقبة</button><button class="r" id="ocrst">⏹ إيقاف</button></div>
-<div id="ocrin">في انتظار بدء الشير...</div></div>
+<div class="grid" id="teams"></div>
+<div class="card"><h3>⏱ الفترة والتايمر</h3>
+<label>الفترة (بتظهر جنب السكور بورد)</label>
+<select id="per"><option value="">بدون</option><option>1ST HALF</option><option>2ND HALF</option><option>HALF TIME</option><option>FULL TIME</option><option>OVER TIME</option><option>PENALTIES</option></select>
+<div style="display:flex;gap:8px"><div style="flex:1"><label>دقائق التايمر</label><input type="number" id="tm" min="0"></div><div style="flex:1"><label>ثواني</label><input type="number" id="ts" min="0" max="59" value="0"></div><div style="flex:1"><label>وقت بدل ضائع +</label><input type="number" id="add" min="0"></div></div>
+<div class="btns"><button class="n" id="tset">ضبط</button><button class="g" id="tgo">تشغيل</button><button class="r" id="tstop">إيقاف</button></div>
+<div class="btns"><button class="n" id="tm1">−1 دقيقة</button><button class="n" id="tp1">+1 دقيقة</button><button class="n" id="tcount">تنازلي/تصاعدي</button></div>
+<div class="btns"><button class="o" id="ot">🔥 ابدأ OVER TIME</button></div>
+<label>دقائق الـ Over Time</label><input type="number" id="otm" min="1" value="5">
+<label>الكلمة اللي على الشمال</label><input type="text" id="lbl">
+<label><input type="checkbox" id="go"> أنيميشن GOAL و OVER TIME</label>
+<div class="hint" id="clock"></div></div>
 
-<div class="card"><h3>🎥 البث المباشر</h3>
-<div class="btns"><button class="g" id="lgo">▶ ابدأ الشير (صوت وصورة)</button><button class="r" id="lsp">⏹ إنهاء البث</button></div>
-<div id="lin" class="hint">البث متوقف</div></div>
+<div class="card"><h3>🎥 صفحة النتيجة لـ OBS</h3><label>الرابط</label><input type="text" id="obsu" readonly onclick="this.select()"><div class="btns"><button class="g" id="obsc">نسخ الرابط</button><button class="n" onclick="window.open('/overlay.html?bg=1','_blank')">معاينة</button></div></div>
+
+<div class="card"><h3>📺 سكرين الماتش (بث مباشر)</h3>
+<div style="display:flex;gap:8px"><div style="flex:1"><label>الكلان الأول</label><input type="text" id="lc1"></div><div style="flex:1"><label>الكلان التاني</label><input type="text" id="lc2"></div></div>
+<div class="btns"><button class="g" id="lgo">▶ ابدأ الشير (صوت وصورة)</button></div>
+<div class="btns"><button class="n" id="lmv">🔀 نقل السكرين</button><button class="r" id="lsp">⏹ إيقاف</button></div>
+<div class="hint" id="lin">البث متوقف. اختر "Share audio" ليوصل الصوت.</div></div>
+
+<div class="card"><h3>🤖 المراقبة الذكية</h3>
+<div class="btns"><button class="g" id="ocrgo">🤖 شغّل المراقبة الذكية</button><button class="r" id="ocrst">⏹ إيقاف</button></div>
+<div class="hint" id="ocrin">في انتظار بدء المراقبة...</div></div>
+
+<div class="card"><h3>📰 نشر خبر</h3><input type="text" id="nws" maxlength="200" placeholder="اكتب الخبر..."><div class="btns"><button class="g" id="nwb">نشر الخبر</button></div></div>
+<div class="card"><h3>⚽ الهدافين / النقاط</h3><div style="display:flex;gap:6px"><input type="text" id="sn" placeholder="اللاعب"><input type="text" id="sc" placeholder="الكلان"><input type="number" id="sg" value="1" min="0" style="width:80px"></div><div class="btns"><button class="g" id="sadd">حفظ / تعديل</button></div><div id="scl"></div></div>
+<div class="card"><h3>🎯 الماتش الحالي</h3><select id="curm"></select><label><input type="checkbox" id="sw"> الكلان الأول على اليمين (البرتقالي)</label></div>
+<div class="card"><h3>📅 إدارة المواعيد والنتائج</h3><div id="mgl"></div></div>
+
+<!-- نافذة قص اللوجو الأصلية -->
+<div id="cm"><div class="box"><canvas id="cv" width="240" height="240"></canvas>
+<label>تكبير</label><input type="range" id="cz" min=".5" max="3" step=".01" value="1" style="width:100%">
+<label>يمين/شمال</label><input type="range" id="cx" min="-100" max="100" value="0" style="width:100%">
+<label>فوق/تحت</label><input type="range" id="cy" min="-100" max="100" value="0" style="width:100%">
+<div class="btns"><button class="g" id="cok">تطبيق</button><button class="n" id="cno">إلغاء</button></div></div></div>
 
 <div id="dragBox"><b>اسحب السكور بورد هنا</b></div>
 
 <script>
-var $=function(i){return document.getElementById(i)},S={a:{s:0,n:'T1'},b:{s:0,n:'T2'},t:{run:true,base:300,at:Date.now(),down:true},pos:'tc',view:'game',scale:1},pass=localStorage.getItem('pw')||'';
-function st(m,c){$('st').textContent=m;if(c)$('st').style.color=c}
-
+var $=function(i){return document.getElementById(i)},pass='',S={a:{n:'ULC',c:'MAR',s:0,lv:0,k:'#e11d48'},b:{n:'TRB',c:'EGY',s:0,lv:0,k:'#fbbf24'},t:{base:960,run:false,at:0,down:true},lbl:'',per:'',add:0,go:true,ev:null,pos:'tc',scale:1},srv=Date.now(),recv=Date.now(),tm,cimg,ck;
+try{pass=localStorage.getItem('pw')||''}catch(e){}
+function st(m,c){$('st').textContent=m; if(c)$('st').style.color=c;}
+function el(){var t=S.t;return t.run&&t.at!=='NOW'?(srv-t.at)/1000+(Date.now()-recv)/1000:0}
+function rem(){var t=S.t,e=el();return Math.max(0,Math.floor(t.down?t.base-e:t.base+e))}
+function fmt(v){return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function save(now){clearTimeout(tm);tm=setTimeout(send,now?0:250)}
 async function api(u,body){
-    var r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-pass':pass},body:JSON.stringify(body)});
-    if(r.status===401)st('❌ الباسورد مطلوب','#ff4d5e');
-    return await r.json();
+  var r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-pass':pass},body:JSON.stringify(body)});
+  if(r.status===401){$('pw').style.display='block';throw new Error('الباسورد غلط')}
+  return await r.json();
 }
-async function save(){ try{await api('/api/vs',{state:S});st('✅ تم التحديث للكل');}catch(e){st('❌ خطأ اتصال');} }
+async function send(){
+  st('⏳ بيتحفظ...');
+  try{var j=await api('/api/vs',{state:S});S.t=j.state.t;S.ev=j.state.ev;srv=j.now;recv=Date.now();st('✅ تم التحديث للجميع');}
+  catch(e){st('❌ '+e.message)}
+}
 
-// Drag & Scale
+// ==== تعديلاتي: التحكم في الشاشة والتحريك ====
 var dragging=false, curScale=1;
 $('startDrag').onclick=()=>{ $('dragBox').style.display='flex'; $('savePos').style.display='block'; $('scaleBtns').style.display='flex'; dragging=true; };
 function changeScale(v){ curScale=Math.max(0.5, Math.min(2, curScale+v)); $('dragBox').style.transform='translate(-50%,-50%) scale('+curScale+')'; }
 $('savePos').onclick=()=>{
     var r=$('dragBox').getBoundingClientRect();
     S.posX=Math.round((r.left/innerWidth)*100); S.posY=Math.round((r.top/innerHeight)*100); S.scale=curScale;
-    save(); $('dragBox').style.display='none'; $('savePos').style.display='none'; $('scaleBtns').style.display='none'; dragging=false;
+    save(1); $('dragBox').style.display='none'; $('savePos').style.display='none'; $('scaleBtns').style.display='none'; dragging=false;
 };
 $('dragBox').onmousedown=()=>{dragging=true};
-document.onmousemove=(e)=>{if(dragging && $('dragBox').style.display==='flex'){$('dragBox').style.left=e.clientX+'px'; $('dragBox').style.top=e.clientY+'px'}};
+document.onmousemove=(e)=>{if(dragging){$('dragBox').style.left=e.clientX+'px'; $('dragBox').style.top=e.clientY+'px'}};
 document.onmouseup=()=>{dragging=false};
 
-// View Modes
-$('btnGame').onclick=()=>{ S.view='game'; S.ev={id:Date.now(),type:'text',txt:'LIVE'}; save(); };
-$('btnVar').onclick=()=>{ S.view='var'; S.ev={id:Date.now(),type:'text',txt:'VAR CHECK'}; save(); };
-$('btnOther').onclick=()=>{ S.view='other'; S.ev={id:Date.now(),type:'text',txt:'WAITING'}; save(); };
+$('btnGame').onclick=()=>{ S.view='game'; S.ev={id:Date.now(),type:'text',txt:'LIVE'}; save(1); };
+$('btnVar').onclick=()=>{ S.view='var'; S.ev={id:Date.now(),type:'text',txt:'VAR CHECK'}; save(1); };
 
-// OCR Logic
-var ocrW=null,ocrD=null,ocrOn=false,vEl=null,lastG=0,hudPrev='';
-function norm(x){return String(x).toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function prep(src,sx,sy,sw,sh,sc){var c=document.createElement('canvas');c.width=sw*sc;c.height=sh*sc;var g=c.getContext('2d');g.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);var d=g.getImageData(0,0,c.width,c.height),p=d.data;for(var i=0;i<p.length;i+=4){var v=(p[i]+p[i+1]+p[i+2])/3>160?0:255;p[i]=p[i+1]=p[i+2]=v}g.putImageData(d,0,0);return c}
+// ==== العودة للأكواد الأصلية ====
+function freeze(){if(S.t.run){S.t.base=rem();S.t.run=false}}
+function start(){if(!S.t.run){S.t.at='NOW';S.t.run=true}}
+function build(){
+  var h='';
+  ['a','b'].forEach(function(k,i){
+    h+='<div class="card"><h3>فريق '+(i?'٢':'١')+'</h3><label>الاسم</label><input type="text" data-k="'+k+'" data-f="n"><label>كود الدولة</label><input type="text" data-k="'+k+'" data-f="c"><label>لون الفريق</label><input type="color" data-k="'+k+'" data-f="k">'+
+    '<label>اللوجو (هيتقص دايرة)</label><input type="file" accept="image/*" data-k="'+k+'" class="fl"><label>اللاعب (اختياري)</label><input type="text" id="p_'+k+'">'+
+    '<div class="btns"><button class="r" data-k="'+k+'" data-d="-1">−</button><button data-k="'+k+'" data-d="1">+ جول</button></div><div class="btns"><button class="n" data-k="'+k+'" data-z="1">صفر</button></div></div>';
+  });
+  $('teams').innerHTML=h;
+  document.querySelectorAll('input[data-f]').forEach(function(e){e.value=S[e.dataset.k][e.dataset.f];e.oninput=function(){S[e.dataset.k][e.dataset.f]=e.value;save()}});
+  document.querySelectorAll('button[data-d]').forEach(function(b){b.onclick=function(){
+    var k=b.dataset.k,t=S[k];
+    if(b.dataset.d<0)t.s=Math.max(0,t.s-1);
+    else{t.s++;var p=$('p_'+k);if(S.go)S.ev={id:'NEW',type:'goal',k:k,p:p.value.trim()};p.value=''}
+    save(1);
+  }});
+  document.querySelectorAll('button[data-z]').forEach(function(b){b.onclick=function(){S[b.dataset.k].s=0;save(1)}});
+  document.querySelectorAll('.fl').forEach(function(e){e.onchange=function(){
+    var f=e.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){cimg=new Image();cimg.onload=function(){ck=e.dataset.k;$('cz').value=1;$('cx').value=0;$('cy').value=0;$('cm').style.display='flex';paint($('cv'),240)};cimg.src=r.result};
+    r.readAsDataURL(f);e.value='';
+  }});
+  $('lbl').value=S.lbl;$('lbl').oninput=function(){S.lbl=this.value;save()};
+  $('go').checked=!!S.go;$('go').onchange=function(){S.go=this.checked;save()};
+  $('add').value=S.add||0;$('add').oninput=function(){S.add=+this.value||0;save()};
+  $('per').value=S.per;$('per').onchange=function(){S.per=this.value;if(S.go&&/over/i.test(S.per))S.ev={id:'NEW',type:'text',txt:'OVER TIME'};save(1)};
+  $('tm').value=Math.floor(S.t.base/60);
+  $('tset').onclick=function(){S.t.run=false;S.t.base=(+$('tm').value||0)*60+(+$('ts').value||0);save(1)};
+  $('tgo').onclick=function(){start();save(1)};
+  $('tstop').onclick=function(){freeze();save(1)};
+  $('tp1').onclick=function(){var w=S.t.run;freeze();S.t.base+=60;if(w)start();save(1)};
+  $('tm1').onclick=function(){var w=S.t.run;freeze();S.t.base=Math.max(0,S.t.base-60);if(w)start();save(1)};
+  $('tcount').onclick=function(){var w=S.t.run;freeze();S.t.down=!S.t.down;if(w)start();save(1)};
+  $('ot').onclick=function(){S.per='OVER TIME';$('per').value=S.per;S.t.run=false;S.t.down=true;S.t.base=(+$('otm').value||5)*60;if(S.go)S.ev={id:'NEW',type:'text',txt:'OVER TIME'};save(1)};
+}
+function paint(cv,sz){
+  var z=+$('cz').value,x=+$('cx').value/100,y=+$('cy').value/100,m=Math.min(cimg.width,cimg.height),side=m/z;
+  var sx=(cimg.width-side)/2*(1+x),sy=(cimg.height-side)/2*(1+y);
+  cv.width=cv.height=sz;var g=cv.getContext('2d');g.clearRect(0,0,sz,sz);g.save();g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.2832);g.clip();g.drawImage(cimg,sx,sy,side,side,0,0,sz,sz);g.restore();
+}
+['cz','cx','cy'].forEach(function(i){$(i).oninput=function(){paint($('cv'),240)}});
+$('cno').onclick=function(){$('cm').style.display='none'};
+$('cok').onclick=async function(){
+  var o=document.createElement('canvas');paint(o,300);$('cm').style.display='none';st('⏳ بيترفع اللوجو...');
+  try{await api('/api/vs?logo='+ck,{data:o.toDataURL('image/png')});S[ck].lv=Date.now();save(1)}catch(e){st('❌ '+e.message)}
+};
+$('pwb').onclick=function(){pass=$('pwi').value;try{localStorage.setItem('pw',pass)}catch(e){}$('pw').style.display='none';send()};
+(async function(){
+  try{var r=await fetch('/api/vs'),j=await r.json();if(j.error)throw new Error(j.error);if(j.state)S=j.state;srv=j.now;recv=Date.now();if(j.locked&&!pass)$('pw').style.display='block';st('✅ جاهز')}
+  catch(e){st('❌ '+e.message)}
+  build();
+  setInterval(function(){$('clock').textContent='التايمر: '+fmt(rem())+(S.t.run?' ▶':' ⏸')},500);
+})();
 
+// ==== البث المباشر المطور ====
+var ls=null, vEl=null;
+$('lgo').onclick=async function(){
+  try{
+    ls=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
+    vEl=document.createElement('video');vEl.srcObject=ls;vEl.muted=true;await vEl.play();
+    await fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'start',title:'ماتش مباشر'})});
+    ls.getVideoTracks()[0].onended=stopAll;
+    $('lin').textContent='🔴 البث مباشر الآن';
+  }catch(e){alert('لازم توافق على الشير')}
+};
+$('lsp').onclick=stopAll;
+async function stopAll(){
+  if(ls)ls.getTracks().forEach(t=>t.stop());
+  await fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stop'})});
+  S.view='end'; save(1); location.reload();
+}
+
+// ==== المراقبة الذكية المطورة (تراقب HUD اللعبة فقط) ====
+var ocrD=null, ocrOn=false;
+function prep(src,sx,sy,sw,sh,sc){
+    var c=document.createElement('canvas');c.width=sw*sc;c.height=sh*sc;
+    var g=c.getContext('2d');g.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
+    var d=g.getImageData(0,0,c.width,c.height),p=d.data;
+    for(var i=0;i<p.length;i+=4){var v=(p[i]+p[i+1]+p[i+2])/3>160?0:255;p[i]=p[i+1]=p[i+2]=v}
+    g.putImageData(d,0,0);return c;
+}
 async function ocrLoop(){
-    if(!ocrOn || !vEl)return;
-    try{
-        var W=vEl.videoWidth, H=vEl.videoHeight;
-        if(W){
-            // قراءة HUD اللعبة (المنطقة العلوية الوسطى فقط)
-            var canvas = prep(vEl, W*0.35, 0, W*0.3, H*0.12, 2);
-            var res = await ocrD.recognize(canvas);
-            var txt = res.data.text.replace(/\s+/g,' ');
-            $('ocrin').textContent = "🔍 HUD: " + txt;
-            
-            var m = txt.match(/(\d{1,2}).*?(\d{1,2}:\d{2}).*?(\d{1,2})/);
-            if(m){
-                var s1=parseInt(m[1]), s2=parseInt(m[3]);
-                if(s1 > S.a.s || s2 > S.b.s){
-                    S.a.s=s1; S.b.s=s2;
-                    S.ev={id:Date.now(),type:'goal',k:s1>S.a.s?'a':'b'};
-                    save();
-                }
-            }
+  if(!ocrOn || !vEl)return;
+  try{
+    var W=vEl.videoWidth, H=vEl.videoHeight;
+    if(W){
+      var canvas = prep(vEl, W*0.35, 0, W*0.3, H*0.12, 2);
+      var res = await ocrD.recognize(canvas);
+      var txt = res.data.text.replace(/\s+/g,' ');
+      $('ocrin').textContent = "🔍 HUD: " + txt;
+      var m = txt.match(/(\d{1,2}).*?(\d{1,2}:\d{2}).*?(\d{1,2})/);
+      if(m){
+        var s1=parseInt(m[1]), s2=parseInt(m[3]);
+        if(s1 > S.a.s || s2 > S.b.s){
+            S.a.s=s1; S.b.s=s2;
+            S.ev={id:Date.now(),type:'goal',k:s1>S.a.s?'a':'b'};
+            save(1);
         }
-    }catch(e){}
-    setTimeout(ocrLoop, 1200);
+      }
+    }
+  }catch(e){}
+  setTimeout(ocrLoop,1200);
 }
-
 $('ocrgo').onclick=async function(){
-    if(!vEl){alert('ابدأ الشير الأول');return}
-    st('⏳ بيجهز العين الذكية...');
-    try{
-        if(!window.Tesseract){
-            var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-            await new Promise(ok=>s.onload=ok);document.head.appendChild(s);
-        }
-        if(!ocrD) {
-            ocrD=await Tesseract.createWorker('eng');
-            await ocrD.setParameters({tessedit_char_whitelist:'0123456789:'});
-        }
-        ocrOn=true; ocrLoop(); st('🤖 المراقبة شغالة بدقة');
-    }catch(e){st('❌ خطأ: '+e.message)}
+  if(!vEl){alert('ابدأ الشير الأول');return}
+  st('⏳ جاري تشغيل العين الذكية...');
+  try{
+    if(!window.Tesseract){
+      var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      await new Promise(ok=>s.onload=ok);document.head.appendChild(s);
+    }
+    if(!ocrD){ocrD=await Tesseract.createWorker('eng'); await ocrD.setParameters({tessedit_char_whitelist:'0123456789:'});}
+    ocrOn=true; ocrLoop(); st('🤖 المراقبة شغالة بدقة');
+  }catch(e){st('❌ خطأ: '+e.message)}
 };
-$('ocrst').onclick=()=>{ocrOn=false;st('⏹ توقفت المراقبة')};
+$('ocrst').onclick=()=>{ocrOn=false;st('⏹ المراقبة توقفت')};
 
-// Share & Live Sync
-var ls=null;
-$('lgo').onclick=async()=>{
-    try{
-        ls=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
-        vEl=document.createElement('video');vEl.srcObject=ls;vEl.muted=true;await vEl.play();
-        fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'start',title:'ماتش مباشر'})});
-        ls.getVideoTracks()[0].onended=stopShare;
-        $('lin').textContent='🔴 البث مباشر للجميع الآن';
-    }catch(e){alert('فشل بدء البث')}
-};
-$('lsp').onclick=stopShare;
-async function stopShare(){
-    if(ls)ls.getTracks().forEach(t=>t.stop());
-    await fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'stop'})});
-    S.view='end'; save(); location.reload();
+// استكمال بقية الوظائف الأصلية
+async function tkLoad(){
+  try{var l=await (await fetch('/api/tix')).json();
+  $('tkl').innerHTML=(l||[]).map(function(x){return '<div style="border:1px solid #2f3a50;border-radius:10px;padding:8px;margin-top:8px"><b>'+x.name+'</b> · '+(x.status==='closed'?'✅':'⏳')+'<br>'+x.text+'<div class="btns"><button class="g" onclick="setTk(\''+x.id+'\',\'closed\')">قفل</button></div></div>'}).join('')||'مفيش تذاكر';
+  }catch(e){}
 }
-
-window.onload=()=>{st('✅ جاهز للعمل')};
+window.setTk=async(id,s)=>{await api('/api/tix',{op:'set',id:id,status:s});tkLoad()};
+setTimeout(tkLoad,2000);
 </script></body></html>
