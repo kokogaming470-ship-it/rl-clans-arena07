@@ -1,169 +1,206 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAR System Ultimate</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAR System Master Control</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#f3f4f6;font-family:Tahoma,Arial,sans-serif}
-#app{max-width:720px;margin:0 auto;padding:10px}
-.card{background:#151a24;border:1px solid #283042;border-radius:12px;padding:12px;margin-bottom:12px}
+*{box-sizing:border-box}body{margin:0;background:#06080c;color:#f3f4f6;font-family:Tahoma,sans-serif}
+#app{max-width:800px;margin:0 auto;padding:10px}
+.card{background:#11141d;border:1px solid #283042;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 10px 40px #000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-h3{margin:0 0 6px;font-size:16px;color:#ffd666}label{display:block;font-size:13px;margin:8px 0 2px;opacity:.85}
-input[type=text],input[type=number],input[type=password],select{width:100%;padding:9px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
-input[type=color]{width:100%;height:36px;border:0;background:none}
-.btns{display:flex;gap:6px;margin-top:8px}
-button{flex:1;padding:13px 6px;font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}
-button.r{background:#dc2626}button.g{background:#16a34a}button.n{background:#4b5563}button.o{background:#ea580c}
-#st{position:sticky;top:0;z-index:999;background:#0b0e14;padding:8px 4px;font-weight:700;text-align:center;border-bottom:2px solid #e8c872}
-#pv{width:100%;aspect-ratio:1300/150;border:0;border-radius:10px;background:#05070b}
-#cm{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9999}
-#cm .box{background:#151a24;border-radius:14px;padding:16px;width:min(340px,94vw);text-align:center}
-#cv{width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/20px 20px}
-#ocrin{margin-top:10px;padding:10px;background:#000;border-radius:8px;color:#2ee67e;font-family:monospace;font-size:13px;border:1px solid #2ee67e33;min-height:40px}
-#dragBox{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:400px;height:100px;background:rgba(232,200,114,0.2);border:2px dashed #e8c872;z-index:10000;display:none;align-items:center;justify-content:center;cursor:move;user-select:none}
-#dragBox b{background:#000;padding:4px 10px;border-radius:6px;color:#e8c872}
-.hint{font-size:12px;opacity:0.75;line-height:1.8}
-</style></head><body><div id="app">
-<div id="st">✅ النظام متصل وجاهز</div>
-<div class="card"><iframe id="pv" src="/overlay.html?bg=1"></iframe></div>
-<div class="card" id="pw" style="display:none"><label>الباسورد</label><input type="password" id="pwi"><div class="btns"><button id="pwb">دخول</button></div></div>
+h3{margin:0 0 10px;font-size:18px;color:#e8c872;display:flex;align-items:center;gap:8px}
+label{display:block;font-size:13px;margin:8px 0 3px;color:#a79f89}
+input,select{width:100%;padding:10px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
+.btns{display:flex;gap:8px;margin-top:10px}
+button{flex:1;padding:12px 6px;font:inherit;font-size:15px;font-weight:bold;border:0;border-radius:10px;cursor:pointer;transition:0.2s}
+button:active{transform:scale(0.96)}
+button.g{background:#10b981}button.r{background:#ef4444}button.o{background:#f59e0b}button.n{background:#4b5563}
+#st{position:sticky;top:0;z-index:999;background:#e8c872;color:#000;padding:10px;text-align:center;font-weight:900;border-radius:0 0 10px 10px}
+/* CMD Log Style */
+#cmd{margin-top:10px;padding:12px;background:#000;border-radius:8px;border:1px solid #10b98144;color:#10b981;font-family:monospace;font-size:12px;height:120px;overflow-y:auto;line-height:1.6;white-space:pre-wrap}
+#dragBox{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:400px;height:100px;background:rgba(232,200,114,0.2);border:2px dashed #e8c872;z-index:10000;display:none;align-items:center;justify-content:center;cursor:move}
+#dragBox b{background:#000;padding:5px 15px;border-radius:6px;color:#e8c872}
+video#v_preview{width:100%;border-radius:8px;background:#000;margin-bottom:10px;display:none}
+</style></head><body>
 
-<div class="card"><h3>🎛 التحكم في الجمهور</h3>
-<div class="btns">
-    <button class="g" id="btnGame">🎮 وضع اللعبة (LIVE)</button>
-    <button class="o" id="btnVar">🎬 وضع VAR CHECK</button>
+<div id="st">🔘 النظام جاهز وبانتظار البث</div>
+
+<div id="app">
+    <div class="card">
+        <h3>📺 التحكم في البث المباشر</h3>
+        <video id="v_preview" autoplay muted playsinline></video>
+        <div class="btns">
+            <button class="g" id="lgo">▶ ابدأ الشير (تشغيل كلي)</button>
+            <button class="r" id="lsp">⏹ إنهاء البث</button>
+        </div>
+        <div id="lin" style="font-size:12px;opacity:0.6;margin-top:5px">الحالة: لا يوجد بث</div>
+    </div>
+
+    <div class="card">
+        <h3>🎨 ربط الألوان (ضروري للذكاء)</h3>
+        <div class="grid">
+            <div>
+                <label>الكلان اللي لابس (أزرق)</label>
+                <select id="mapBlue"><option value="a">فريق 1</option><option value="b" selected>فريق 2</option></select>
+            </div>
+            <div>
+                <label>الكلان اللي لابس (برتقالي)</label>
+                <select id="mapOrange"><option value="a" selected>فريق 1</option><option value="b">فريق 2</option></select>
+            </div>
+        </div>
+        <div class="hint" style="font-size:11px;margin-top:5px;opacity:0.7">النظام هيقرأ أرقام اللعبة ويزود للكلان اللي انت اخترته هنا.</div>
+    </div>
+
+    <div class="card">
+        <h3>🎛 شاشة الناس والتحريك</h3>
+        <div class="btns">
+            <button class="g" id="goGame">🎮 وضع اللعبة</button>
+            <button class="o" id="goVar">🎬 وضع VAR</button>
+        </div>
+        <div class="btns">
+            <button class="n" id="btnDrag">🔄 تحريك وتكبير السكور</button>
+            <button class="g" id="btnSavePos" style="display:none">✅ حفظ المكان</button>
+        </div>
+        <div id="scaleControl" class="btns" style="display:none">
+            <button class="n" onclick="adjScale(0.1)">➕ تكبير</button>
+            <button class="n" onclick="adjScale(-0.1)">➖ تصغير</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🤖 مراقب الأخطاء والذكاء (Log)</h3>
+        <div id="cmd">[System] Waiting for stream...</div>
+    </div>
+    
+    <!-- الأجزاء الأصلية (المواعيد والنتائج) -->
+    <div class="card"><h3>📅 إدارة النتائج والمواعيد</h3><div id="mgl"></div></div>
 </div>
-<div class="btns">
-    <button class="n" id="startDrag">🔄 تحريك وتكبير السكور</button>
-    <button class="g" id="savePos" style="display:none">✅ تثبيت</button>
-</div>
-<div class="btns" id="scaleBtns" style="display:none">
-    <button class="n" onclick="changeScale(0.1)">➕ تكبير</button>
-    <button class="n" onclick="changeScale(-0.1)">➖ تصغير</button>
-</div></div>
-
-<div class="grid" id="teams"></div>
-
-<div class="card"><h3>⏱ التايمر</h3>
-<div style="display:flex;gap:8px">
-    <div style="flex:1"><label>دقائق</label><input type="number" id="tm" value="5"></div>
-    <div style="flex:1"><label>ثواني</label><input type="number" id="ts" value="0"></div>
-</div>
-<div class="btns"><button class="n" id="tset">ضبط</button><button class="g" id="tgo">تشغيل</button><button class="r" id="tstop">إيقاف</button></div>
-<div id="clock" class="hint">05:00</div></div>
-
-<div class="card"><h3>🎥 البث المباشر</h3>
-<div class="btns"><button class="g" id="lgo">▶ ابدأ الشير (البث والذكاء)</button><button class="r" id="lsp">⏹ إيقاف</button></div>
-<div id="lin" class="hint">البث متوقف حالياً</div></div>
-
-<div class="card"><h3>🤖 المراقبة الذكية</h3>
-<div id="ocrin">في انتظار بدء الشاشة...</div></div>
-
-<div class="card"><h3>⚽ المواعيد والنتائج</h3><div id="mgl"></div></div>
-</div>
-
-<div id="cm"><div class="box"><canvas id="cv" width="240" height="240"></canvas>
-<label>تحكم في الصورة</label><input type="range" id="cz" min=".5" max="3" step=".01" value="1">
-<div class="btns"><button class="g" id="cok">تطبيق</button><button class="n" id="cno">إلغاء</button></div></div></div>
 
 <div id="dragBox"><b>اسحب السكور بورد هنا</b></div>
 
 <script>
-var $=function(i){return document.getElementById(i)},pass='',S={a:{n:'T1',c:'MAR',s:0,lv:0,k:'#e11d48'},b:{n:'T2',c:'EGY',s:0,lv:0,k:'#fbbf24'},t:{base:300,run:false,at:0,down:true},lbl:'',per:'',add:0,go:true,ev:null,pos:'tc',scale:1},srv=Date.now(),recv=Date.now(),cimg,ck;
-try{pass=localStorage.getItem('pw')||''}catch(e){}
+var $=function(i){return document.getElementById(i)},pass=localStorage.getItem('pw')||'',S={a:{s:0,n:'T1'},b:{s:0,n:'T2'},t:{run:true,base:300,at:Date.now()},pos:'tc',view:'game',scale:1,ev:null};
 
-async function api(u,body){
-  var r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-pass':pass},body:JSON.stringify(body)});
-  if(r.status===401){$('pw').style.display='block';throw new Error('PW Error');}
-  return await r.json();
+function log(m, type='info'){
+    var c=$('cmd'), d=new Date().toLocaleTimeString();
+    var color = type==='err'?'#ef4444':(type==='goal'?'#fbbf24':'#10b981');
+    c.innerHTML += `<div style="color:${color}">[${d}] ${m}</div>`;
+    c.scrollTop = c.scrollHeight;
 }
-async function save(f){ try{var j=await api('/api/vs',{state:S});S.t=j.state.t;S.ev=j.state.ev;srv=j.now;recv=Date.now();$('st').textContent="✅ تم التحديث للجميع";}catch(e){}}
 
-// ==== WebRTC Handshake (توصيل الناس بالبث) ====
-var ls=null,pcs={},lt,ICE={iceServers:[{urls:['stun:stun.l.google.com:19302']}]};
+async function sync(){
+    try{ 
+        let r = await fetch('/api/vs',{method:'POST',headers:{"Content-Type":"application/json","x-pass":pass},body:JSON.stringify({state:S})});
+        if(r.status===401) log("خطأ: الباسورد مطلوب!","err");
+    }catch(e){ log("خطأ في الاتصال بالسيرفر","err"); }
+}
+
+// ---- WebRTC Handshake (للناس تشوف) ----
+var ls=null, pcs={}, ICE={iceServers:[{urls:['stun:stun.l.google.com:19302']}]};
 async function lpoll(){
-  try{var j=await (await fetch('/api/live?joins=1')).json();
-  for(var v of (j.joins||[])){ if(pcs[v])pcs[v].close(); var p=new RTCPeerConnection(ICE); ls.getTracks().forEach(t=>p.addTrack(t,ls)); pcs[v]=p; await p.setLocalDescription(await p.createOffer()); await api('/api/live',{op:'offer',vid:v,sdp:p.localDescription.sdp}); }
-  for(var k in (j.answers||{})){ if(pcs[k])pcs[k].setRemoteDescription({type:'answer',sdp:j.answers[k]}).catch(()=>{}); }
-  }catch(e){}
+    try{
+        var j=await (await fetch('/api/live?joins=1')).json();
+        for(var v of (j.joins||[])){
+            if(pcs[v]) pcs[v].close();
+            var p=new RTCPeerConnection(ICE);
+            ls.getTracks().forEach(t=>p.addTrack(t,ls));
+            pcs[v]=p;
+            await p.setLocalDescription(await p.createOffer());
+            await fetch('/api/live',{method:'POST',headers:{"Content-Type":"application/json"},body:JSON.stringify({op:'offer',vid:v,sdp:p.localDescription.sdp})});
+            log("مشاهد جديد اتصل بالبث");
+        }
+        for(var k in (j.answers||{})){ if(pcs[k]) pcs[k].setRemoteDescription({type:'answer',sdp:j.answers[k]}).catch(()=>{}); }
+    }catch(e){}
 }
+
+// ---- بدء العمل الكلي ----
 $('lgo').onclick=async()=>{
-  try{
-    ls=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
-    vEl=document.createElement('video');vEl.srcObject=ls;vEl.muted=true;await vEl.play();
-    await api('/api/live',{op:'start',title:'ماتش مباشر'});
-    lt=setInterval(lpoll,1500);
-    $('lin').textContent='🔴 البث مباشر الآن';
-    startOCR(); // تشغيل الذكاء تلقائياً
-  }catch(e){alert('وافق على مشاركة الشاشة')}
+    try{
+        ls=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
+        $('v_preview').srcObject=ls; $('v_preview').style.display='block';
+        await fetch('/api/live',{method:'POST',headers:{"Content-Type":"application/json"},body:JSON.stringify({op:'start',title:'ماتش مباشر'})});
+        ls.getVideoTracks()[0].onended=stopAll;
+        setInterval(lpoll,2000);
+        log("تم بدء البث بنجاح.. جاري تشغيل الذكاء الاصطناعي");
+        startSmartEye();
+    }catch(e){ log("فشل بدء البث: "+e.message, "err"); }
 };
-$('lsp').onclick=()=>{if(ls)ls.getTracks().forEach(t=>t.stop()); location.reload();};
+function stopAll(){ location.reload(); }
+$('lsp').onclick=stopAll;
 
-// ==== الصور والتحريك ====
-function paint(cv,sz){
-  var z=+$('cz').value,m=Math.min(cimg.width,cimg.height),side=m/z;
-  cv.width=cv.height=sz;var g=cv.getContext('2d');g.save();g.beginPath();g.arc(sz/2,sz/2,sz/2,0,7);g.clip();g.drawImage(cimg,0,0,side,side,0,0,sz,sz);g.restore();
-}
-$('cok').onclick=async()=>{
-  var o=document.createElement('canvas');paint(o,300);$('cm').style.display='none';
-  await api('/api/vs?logo='+ck,{data:o.toDataURL('image/png')});S[ck].lv=Date.now();save(1);
-};
-
-var drg=false, curSc=1;
-$('startDrag').onclick=()=>{ $('dragBox').style.display='flex'; $('savePos').style.display='block'; $('scaleBtns').style.display='flex'; drg=true; };
-function changeScale(v){ curSc+=v; $('dragBox').style.transform='translate(-50%,-50%) scale('+curSc+')'; }
-$('savePos').onclick=()=>{
-  var r=$('dragBox').getBoundingClientRect(); S.posX=Math.round((r.left/innerWidth)*100); S.posY=Math.round((r.top/innerHeight)*100); S.scale=curSc;
-  save(1); $('dragBox').style.display='none'; $('savePos').style.display='none'; $('scaleBtns').style.display='none'; drg=false;
+// ---- التحكم بالماوس ----
+var drg=false;
+$('btnDrag').onclick=()=>{ $('dragBox').style.display='flex'; $('btnSavePos').style.display='block'; $('scaleControl').style.display='flex'; drg=true; };
+function adjScale(v){ S.scale=Math.max(0.5, S.scale+v); $('dragBox').style.transform=`translate(-50%,-50%) scale(${S.scale})`; }
+$('btnSavePos').onclick=()=>{
+    var r=$('dragBox').getBoundingClientRect();
+    S.posX=Math.round((r.left/innerWidth)*100); S.posY=Math.round((r.top/innerHeight)*100);
+    sync(); $('dragBox').style.display='none'; $('btnSavePos').style.display='none'; $('scaleControl').style.display='none'; drg=false;
+    log("تم حفظ مكان السكور بورد الجديد");
 };
 $('dragBox').onmousedown=()=>{drg=true};
-document.onmousemove=(e)=>{if(drg){$('dragBox').style.left=e.clientX+'px';$('dragBox').style.top=e.clientY+'px'}};
+document.onmousemove=(e)=>{if(drg){$('dragBox').style.left=e.clientX+'px'; $('dragBox').style.top=e.clientY+'px'}};
 document.onmouseup=()=>{drg=false};
 
-// ==== الذكاء الاصطناعي (العين الذكية) ====
-var ocrD=null, ocrActive=false;
-async function startOCR(){
-    if(!window.Tesseract){ var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; await new Promise(ok=>s.onload=ok); document.head.appendChild(s); }
-    if(!ocrD){ ocrD=await Tesseract.createWorker('eng'); await ocrD.setParameters({tessedit_char_whitelist:'0123456789:'}); }
-    ocrActive=true; loop();
+// ---- أوضاع الشاشة ----
+$('goGame').onclick=()=>{ S.view='game'; S.ev={id:Date.now(),type:'text',txt:'LIVE'}; sync(); log("تحويل شاشة الناس لوضع: اللعبة"); };
+$('goVar').onclick=()=>{ S.view='var'; S.ev={id:Date.now(),type:'text',txt:'VAR CHECK'}; sync(); log("تحويل شاشة الناس لوضع: VAR CHECK","goal"); };
+
+// ---- الذكاء الاصطناعي (The Smart Eye) ----
+var worker=null, ocrOn=false;
+async function startSmartEye(){
+    log("جاري تحميل محرك القراءة (Tesseract)...");
+    if(!window.Tesseract){
+        var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        await new Promise(ok=>s.onload=ok); document.head.appendChild(s);
+    }
+    if(!worker){
+        worker = await Tesseract.createWorker('eng');
+        await worker.setParameters({ tessedit_char_whitelist: '0123456789:' });
+    }
+    ocrOn=true; log("العين الذكية تعمل الآن.. تراقب HUD اللعبة");
+    runOCR();
 }
-async function loop(){
-    if(!ocrActive || !vEl) return;
+
+async function runOCR(){
+    if(!ocrOn || !ls) return;
     try{
-        var c=document.createElement('canvas'); var W=vEl.videoWidth, H=vEl.videoHeight;
-        c.width=W*0.3; c.height=H*0.12; var ctx=c.getContext('2d');
-        ctx.drawImage(vEl, W*0.35, 0, W*0.3, H*0.12, 0, 0, c.width, c.height);
-        var res = await ocrD.recognize(c); var txt = res.data.text.replace(/\s+/g,' ');
-        $('ocrin').textContent="🔍 HUD: "+txt;
+        var v=$('v_preview'), W=v.videoWidth, H=v.videoHeight;
+        var canvas=document.createElement('canvas');
+        // تركيز العين على منطقة النتيجة والوقت في اللعبة فقط (HUD)
+        canvas.width=W*0.3; canvas.height=H*0.1;
+        var ctx=canvas.getContext('2d');
+        ctx.drawImage(v, W*0.35, 0, W*0.3, H*0.1, 0, 0, canvas.width, canvas.height);
+        
+        var res = await worker.recognize(canvas);
+        var txt = res.data.text.replace(/\s+/g,' ');
+        
+        // البحث عن نمط النتيجة (مثال: 1 3:45 0)
         var m = txt.match(/(\d{1,2}).*?(\d{1,2}:\d{2}).*?(\d{1,2})/);
         if(m){
-            var s1=parseInt(m[1]), s2=parseInt(m[3]);
-            if(s1 > S.a.s || s2 > S.b.s){ 
-                S.a.s=s1; S.b.s=s2; S.ev={id:Date.now(),type:'goal',k:s1>S.a.s?'a':'b'}; save(1); 
+            var blueScore = parseInt(m[1]), orangeScore = parseInt(m[3]);
+            var targetBlue = $('mapBlue').value, targetOrange = $('mapOrange').value;
+            
+            // تحديث سكور الفريق الأزرق
+            if(blueScore > S[targetBlue].s){
+                S[targetBlue].s = blueScore;
+                S.ev = {id:Date.now(), type:'goal', k:targetBlue};
+                sync(); log(`⚽ هدف مكتشف للأزرق! تم التحديث لـ ${targetBlue}`,"goal");
+            }
+            // تحديث سكور الفريق البرتقالي
+            if(orangeScore > S[targetOrange].s){
+                S[targetOrange].s = orangeScore;
+                S.ev = {id:Date.now(), type:'goal', k:targetOrange};
+                sync(); log(`⚽ هدف مكتشف للبرتقالي! تم التحديث لـ ${targetOrange}`,"goal");
             }
         }
     }catch(e){}
-    setTimeout(loop, 1300);
+    setTimeout(runOCR, 1200);
 }
 
-// ==== بناء واجهة الفرق والوظائف الأصلية ====
-function build(){
-  var h=''; ['a','b'].forEach((k,i)=>{
-    h+='<div class="card"><h3>فريق '+(i+1)+'</h3><label>الاسم</label><input type="text" data-k="'+k+'" data-f="n"><label>لوجو</label><input type="file" onchange="loadImg(this,\''+k+'\')" accept="image/*"><div class="btns"><button data-k="'+k+'" onclick="addGoal(\''+k+'\')">+ جول</button></div></div>';
-  });
-  $('teams').innerHTML=h;
-  document.querySelectorAll('input[data-f]').forEach(e=>{e.value=S[e.dataset.k][e.dataset.f]; e.oninput=()=>{S[e.dataset.k][e.dataset.f]=e.value;save()}});
+// المواعيد (كودك الأصلي)
+async function loadMg(){
+    try{
+        var l=await (await fetch('/api/db?c=schedule')).json();
+        $('mgl').innerHTML = l.map(x=>`<div style="border-bottom:1px solid #222;padding:5px">${x.c1} VS ${x.c2} <button onclick="S.a.n='${x.c1}';S.b.n='${x.c2}';sync();">اختيار للماتش</button></div>`).join('');
+    }catch(e){}
 }
-window.loadImg=(el,k)=>{ var f=el.files[0]; if(!f)return; var r=new FileReader(); r.onload=(e)=>{cimg=new Image(); cimg.onload=()=>{ck=k; $('cm').style.display='flex'; paint($('cv'),240)}; cimg.src=e.target.result}; r.readAsDataURL(f); };
-window.addGoal=(k)=>{ S[k].s++; S.ev={id:Date.now(),type:'goal',k:k}; save(1); };
-
-$('btnGame').onclick=()=>{ S.view='game'; S.ev={id:Date.now(),type:'text',txt:'LIVE'}; save(1); };
-$('btnVar').onclick=()=>{ S.view='var'; S.ev={id:Date.now(),type:'text',txt:'VAR CHECK'}; save(1); };
-$('tset').onclick=()=>{S.t.run=false; S.t.base=(+$('tm').value*60)+(+$('ts').value); save(1);};
-$('tgo').onclick=()=>{S.t.at=Date.now(); S.t.run=true; save(1);};
-
-function el(){var t=S.t;return t.run?(Date.now()-t.at)/1000:0}
-function rem(){var t=S.t; var e=el(); return Math.max(0,Math.floor(t.down?t.base-e:t.base+e))}
-function fmt(v){return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
-
-(async function(){
-  try{var r=await fetch('/api/vs'); var j=await r.json(); if(j.state)S=j.state; build(); setInterval(()=>{$('clock').textContent=fmt(rem())},500);}catch(e){}
-})();
+loadMg();
 </script></body></html>
