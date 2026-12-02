@@ -17,6 +17,13 @@ button.r{background:#dc2626}button.g{background:#16a34a}button.n{background:#4b5
 #cm .box{background:#151a24;border-radius:14px;padding:16px;width:min(340px,94vw);text-align:center}
 #cv{width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/20px 20px}
 .hint{font-size:12.5px;opacity:.75;line-height:1.8}
+#drag{position:fixed;top:40%;left:40%;width:300px;height:120px;background:#151a24;border:2px dashed #e8c872;border-radius:12px;color:#f4ecd8;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Tahoma,sans-serif;cursor:move;box-shadow:0 20px 60px #000}
+#drag b{color:#e8c872;font-size:18px}
+#drag span{font-size:13px;opacity:.8}
+#overlayPos{position:fixed;top:10px;right:10px;z-index:99998;padding:10px;background:#0b0e14;border:1px solid #e8c87233;border-radius:10px;display:none;font-family:Tahoma,sans-serif;color:#f4ecd8}
+#overlayPos b{color:#e8c872;display:block;margin-bottom:6px}
+#overlayPos button{padding:6px 10px;margin:2px;background:#e8c872;color:#1a1204;border:0;border-radius:6px;cursor:pointer;font-weight:800}
+#overlayPos button.active{background:#ff4d5e;color:#fff}
 </style></head><body><div id="app">
 <a href="/" style="color:#ffd666">← رجوع للموقع</a><div id="st">⏳ بيتحمل...</div>
 <div class="card"><iframe id="pv" src="/overlay.html?bg=1"></iframe></div>
@@ -60,6 +67,8 @@ button.r{background:#dc2626}button.g{background:#16a34a}button.n{background:#4b5
 <label>يمين/شمال</label><input type="range" id="cx" min="-100" max="100" value="0" style="width:100%">
 <label>فوق/تحت</label><input type="range" id="cy" min="-100" max="100" value="0" style="width:100%">
 <div class="btns"><button class="g" id="cok">تطبيق</button><button="n" id="cno">إلغاء</button></div></div></div>
+<div id="drag"><b>📍 اسحب هنا لتحديد مكان السكرين</b><span>بعد ما تحدد، اضغط "تثبيت المكان"</span></div>
+<div id="overlayPos"><b>مكان السكور بورد</b><button id="posTC" class="active">فوق النص</button><button id="posTL">فوق شمال</button><button id="posTR">فوق يمين</button><button id="posBC">تحت النص</button><button id="dragMode">🔄 وضع السحب</button><button id="applyPos">✅ تثبيت المكان</button></div>
 <script>
 var $=function(i){return document.getElementById(i)},pass='',S={a:{n:'ULC',c:'MAR',s:0,lv:0,k:'#e11d48'},b:{n:'TRB',c:'EGY',s:0,lv:0,k:'#fbbf24'},t:{base:960,run:false,at:0,down:true},lbl:'',per:'',add:0,go:true,ev:null},srv=Date.now(),recv=Date.now(),tm,cimg,ck;
 try{pass=localStorage.getItem('pw')||''}catch(e){}
@@ -164,11 +173,45 @@ var ocrW=null,ocrOn=false,vEl=null,lastG=0,inRep=false,miss=0;
 function sv(){S.view=S.view||'game';S.pos=S.pos||'tc';S.nm=S.nm||{a:[],b:[]}}
 function bindSmart(){
   sv();$('pos').value=S.pos;$('na').value=S.nm.a.join(', ');$('nb').value=S.nm.b.join(', ');
-  document.querySelectorAll('button[data-v]').forEach(function(b){b.onclick=function(){sv();S.view=b.dataset.v;if(S.go)S.ev={id:'NEW',type:'text',txt:b.dataset.v==='var'?'VAR CHECK':'LIVE'};save(1)}});
+  document.querySelectorAll('button[data-v]').forEach(function(b){b.onclick=function(){sv();S.view=b.dataset.v;
+    if(b.dataset.v==='var'){S.ev={id:'NEW',type:'text',txt:'VAR CHECK'}}
+    else if(b.dataset.v==='game'){S.ev={id:'NEW',type:'text',txt:'LIVE'}}
+    else {S.ev={id:'NEW',type:'text',txt:'OTHER'}}
+    save(1);$('overlayPos').style.display='none';$('drag').style.display='none';
+  }});
   $('pos').onchange=function(){sv();S.pos=this.value;save(1)};
   function nm(){sv();S.nm={a:$('na').value.split(',').map(function(x){return x.trim()}).filter(Boolean),b:$('nb').value.split(',').map(function(x){return x.trim()}).filter(Boolean)};save()}
   $('na').oninput=nm;$('nb').oninput=nm;
 }
+/* Drag positioning for overlay */
+var dragging=false, dragX=0, dragY=0;
+$('dragMode').onclick=function(){
+  $('drag').style.display='flex';
+  $('overlayPos').style.display='none';
+  dragging=true;
+  document.body.style.cursor='move';
+};
+$('applyPos').onclick=function(){
+  if(dragging){
+    var rect=$('drag').getBoundingClientRect();
+    var x=Math.round((rect.left/innerWidth)*100);
+    var y=Math.round((rect.top/innerHeight)*100);
+    // Store custom position as percentage
+    S.posX=x; S.posY=y;
+    save(1);
+  }
+  $('drag').style.display='none';
+  dragging=false;
+  document.body.style.cursor='default';
+};
+document.addEventListener('mousemove',function(e){
+  if(!dragging)return;
+  $('drag').style.left=(e.clientX-150)+'px';
+  $('drag').style.top=(e.clientY-60)+'px';
+});
+document.addEventListener('mouseup',function(){dragging=false;document.body.style.cursor='default';});
+$('drag').addEventListener('mousedown',function(e){e.stopPropagation();dragging=true;document.body.style.cursor='move';});
+
 function norm(x){return String(x).toUpperCase().replace(/[^A-Z0-9]/g,'')}
 async function ocrLoop(){
   if(!ocrOn)return;
@@ -181,7 +224,7 @@ $('ocrgo').onclick=async function(){
   try{
     if(!window.Tesseract)await new Promise(function(ok,no){var e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
     if(!ocrW)ocrW=await Tesseract.createWorker('eng');
-    vEl=document.createElement('video');vEl.muted=true;vEl.srcObject=ls;await vEl.play();ocrOn=true;$('ocrin').textContent='🤖 المراقبة شغالة';ocrLoop();
+    vEl=document.createElement('video');vEl.muted=true;vEl.srcObject=ls;await vEl.play();ocrOn=true;$('ocrin').textContent='🤖 المراقبة شغالة — بتقرأ الشاشة وتضيف الأهداف تلقائي';ocrLoop();
   }catch(e){$('ocrin').textContent='❌ مقدرش يحمّل نظام القراءة'}
 };
 $('ocrst').onclick=function(){ocrOn=false;$('ocrin').textContent='⏹ المراقبة اتوقفت'};
@@ -235,12 +278,10 @@ function hudRead(t){
 function recent(k){return lastName&&lastName.k===k&&Date.now()-lastName.ts<10000?lastName.n:''}
 function handle(t){
   sv();var T=norm(t),rep=/REPLAY/.test(T);
-  // Handle REPLAY detection
   if(rep){
     miss=0;
     if(!inRep){
       inRep=true;
-      // On replay, stop the timer temporarily
       if(S.t.run){
         S.t.base=rem();
         S.t.run=false;
@@ -250,7 +291,6 @@ function handle(t){
     }
   }
   else if(inRep&&++miss>=2){
-    // After 2 missed SCORED/GOAL detections after replay, resume
     inRep=false;
     if(S.t.auto){
       S.t.auto=false;
@@ -259,9 +299,7 @@ function handle(t){
       save(1);
     }
   }
-  // Detect GOAL/SCORED text from OCR - auto increment score
   if(/SCORED|GOAL/.test(T)&&Date.now()-lastG>15000){
-    // Process goals for both teams (a=orange, b=blue)
     ['a','b'].forEach(function(k){
       (S.nm[k]||[]).forEach(function(n){
         var N=norm(n);
@@ -276,14 +314,12 @@ function handle(t){
     });
     save(1);
   }
-  // If we're in auto mode and timer stopped, resume
   if(S.t.auto&&!S.t.run){
     S.t.auto=false;
     S.t.at='NOW';
     S.t.run=true;
     save(1);
   }
-  // Check for match end conditions
   if(!endDone&&/FINALSCORE|FULLTIME|VICTORY|DEFEAT|GAMEOVER|MATCHENDED|MATCHCOMPLETE/.test(T)&&(S.a.s+S.b.s>0||S.t.base<30))endMatch();
 }
 async function endMatch(){
@@ -295,13 +331,13 @@ async function endMatch(){
   await fetch('/api/news',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:'🏁 انتهى الماتش: '+nm2('a')+' '+a+' - '+b+' '+nm2('b')})});
   save(1);$('ocrin').textContent=msg;curLoad();
 }
-async function ocrLoop(){
+async function ocrLoop2(){
   if(!ocrOn)return;
   try{var W=vEl.videoHeight,H=vEl.videoHeight;if(W){
     var t1=(await ocrD.recognize(prep(vEl,W*.3,0,W*.4,H*.14,3))).data.text.replace(/\s+/g,' ');hudRead(t1);
     if(tk++%2===0){var c=document.createElement('canvas'),k=Math.min(1,1000/W);c.width=W*k;c.height=H*k;c.getContext('2d').drawImage(vEl,0,0,c.width,c.height);handle((await ocrW.recognize(c)).data.text)}
   }}catch(e){}
-  setTimeout(ocrLoop,600);
+  setTimeout(ocrLoop2,600);
 }
 $('ocrgo').onclick=async function(){
   if(!ls){alert('ابدأ الشير الأول');return}
@@ -310,7 +346,7 @@ $('ocrgo').onclick=async function(){
     if(!window.Tesseract)await new Promise(function(ok,no){var e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
     if(!ocrW)ocrW=await Tesseract.createWorker('eng');
     if(!ocrD){ocrD=await Tesseract.createWorker('eng');await ocrD.setParameters({tessedit_char_whitelist:'0123456789:',tessedit_pageseg_mode:'7'})}
-    vEl=document.createElement('video');vEl.muted=true;vEl.srcObject=ls;await vEl.play();ocrOn=true;endDone=false;$('ocrin').textContent='🤖 المراقبة شغالة — بتقرأ النتيجة من شريط اللعبة فوق';ocrLoop();
+    vEl=document.createElement('video');vEl.muted=true;vEl.srcObject=ls;await vEl.play();ocrOn=true;endDone=false;$('ocrin').textContent='🤖 المراقبة شغالة — بتقرأ النتيجة من شريط اللعبة فوق';ocrLoop2();
   }catch(e){$('ocrin').textContent='❌ مقدرش يحمّل نظام القراءة'}
 };
 </script></body></html>
