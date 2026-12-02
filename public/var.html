@@ -40,8 +40,6 @@ button.r{background:#dc2626}button.g{background:#16a34a}button.n{background:#4b5
 <div class="btns"><button class="g" id="lgo">▶ ابدأ الشير (صوت وصورة)</button></div>
 <label>أو الأضمن: رابط بث خارجي (YouTube / Twitch / Kick)</label><input type="text" id="lemb" placeholder="https://www.youtube.com/watch?v=...">
 <div class="btns"><button class="o" id="lext">📡 ابدأ ببث خارجي</button></div>
-<div class="hint">ابث من OBS على YouTube (Unlisted) أو Twitch أو Kick وحط رابط البث هنا، وكل المشاهدين هيشوفوه بصوت وصورة على أي جهاز وأي شبكة، والنتيجة بتظهر فوقه.</div>
-<div class="btns"><button class="n" id="lmv">🔀 نقل السكرين</button><button class="r" id="lsp">⏹ إيقاف</button></div>
 <div class="hint" id="lin">غير مفتوح. لما تبدأ هيظهر للكل تحت الموعد: «الماتش الخاص بكلان X VS Y». سيب التبويب ده مفتوح طول البث، واختار «Share audio» عشان الصوت يوصل.</div></div>
 <div class="card"><h3>🤖 النظام الذكي + شكل السكرين</h3>
 <label>السكرين فيها إيه دلوقتي؟</label>
@@ -61,7 +59,7 @@ button.r{background:#dc2626}button.g{background:#16a34a}button.n{background:#4b5
 <label>تكبير</label><input type="range" id="cz" min=".5" max="3" step=".01" value="1" style="width:100%">
 <label>يمين/شمال</label><input type="range" id="cx" min="-100" max="100" value="0" style="width:100%">
 <label>فوق/تحت</label><input type="range" id="cy" min="-100" max="100" value="0" style="width:100%">
-<div class="btns"><button class="g" id="cok">تطبيق</button><button class="n" id="cno">إلغاء</button></div></div></div>
+<div class="btns"><button class="g" id="cok">تطبيق</button><button="n" id="cno">إلغاء</button></div></div></div>
 <script>
 var $=function(i){return document.getElementById(i)},pass='',S={a:{n:'ULC',c:'MAR',s:0,lv:0,k:'#e11d48'},b:{n:'TRB',c:'EGY',s:0,lv:0,k:'#fbbf24'},t:{base:960,run:false,at:0,down:true},lbl:'',per:'',add:0,go:true,ev:null},srv=Date.now(),recv=Date.now(),tm,cimg,ck;
 try{pass=localStorage.getItem('pw')||''}catch(e){}
@@ -172,14 +170,6 @@ function bindSmart(){
   $('na').oninput=nm;$('nb').oninput=nm;
 }
 function norm(x){return String(x).toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function handle(t){
-  var T=norm(t),rep=/REPLAY/.test(T);
-  if(rep){miss=0;if(!inRep){inRep=true;if(S.t.run){S.t.base=rem();S.t.run=false;S.t.auto=true;save(1)}}}
-  else if(inRep&&++miss>=2){inRep=false;if(S.t.auto){S.t.auto=false;S.t.at='NOW';S.t.run=true;save(1)}}
-  if(/SCORED|GOAL/.test(T)&&Date.now()-lastG>15000){
-    ['a','b'].forEach(function(k){(S.nm[k]||[]).forEach(function(n){var N=norm(n);if(N.length>=3&&T.indexOf(N)>-1&&Date.now()-lastG>15000){lastG=Date.now();S[k].s++;S.ev={id:'NEW',type:'goal',k:k,p:n};save(1);$('ocrin').textContent='⚽ اتسجل جول لـ '+n}})});
-  }
-}
 async function ocrLoop(){
   if(!ocrOn)return;
   try{var w=vEl.videoWidth;if(w){var c=document.createElement('canvas'),k=Math.min(1,1000/w);c.width=w*k;c.height=vEl.videoHeight*k;c.getContext('2d').drawImage(vEl,0,0,c.width,c.height);handle((await ocrW.recognize(c)).data.text)}}catch(e){}
@@ -245,11 +235,55 @@ function hudRead(t){
 function recent(k){return lastName&&lastName.k===k&&Date.now()-lastName.ts<10000?lastName.n:''}
 function handle(t){
   sv();var T=norm(t),rep=/REPLAY/.test(T);
-  if(rep){miss=0;if(!inRep){inRep=true;if(S.t.run){S.t.base=rem();S.t.run=false;S.t.auto=true;save(1)}}}
-  else if(inRep&&++miss>=2){inRep=false;if(S.t.auto){S.t.auto=false;S.t.at='NOW';S.t.run=true;save(1)}}
-  ['a','b'].forEach(function(k){(S.nm[k]||[]).forEach(function(n){var N=norm(n);if(N.length>=3&&T.indexOf(N)>-1&&/SCORED|GOAL/.test(T)){
-    if(pend&&pend.k===k&&!pend.named&&Date.now()-pend.ts<12000){pend.named=true;apiSc({op:'inc',name:n,clan:nm2(k)})}
-    else if(!lastName||lastName.n!==n||Date.now()-lastName.ts>6000)lastName={k:k,n:n,ts:Date.now()}}})});
+  // Handle REPLAY detection
+  if(rep){
+    miss=0;
+    if(!inRep){
+      inRep=true;
+      // On replay, stop the timer temporarily
+      if(S.t.run){
+        S.t.base=rem();
+        S.t.run=false;
+        S.t.auto=true;
+        save(1);
+      }
+    }
+  }
+  else if(inRep&&++miss>=2){
+    // After 2 missed SCORED/GOAL detections after replay, resume
+    inRep=false;
+    if(S.t.auto){
+      S.t.auto=false;
+      S.t.at='NOW';
+      S.t.run=true;
+      save(1);
+    }
+  }
+  // Detect GOAL/SCORED text from OCR - auto increment score
+  if(/SCORED|GOAL/.test(T)&&Date.now()-lastG>15000){
+    // Process goals for both teams (a=orange, b=blue)
+    ['a','b'].forEach(function(k){
+      (S.nm[k]||[]).forEach(function(n){
+        var N=norm(n);
+        if(N.length>=3&&T.indexOf(N)>-1&&Date.now()-lastG>15000){
+          lastG=Date.now();
+          S[k].s++;
+          $('ocrin').textContent='⚽ هدف لـ '+n;
+          save(1);
+          S.ev={id:'NEW',type:'goal',k:k,p:n};
+        }
+      });
+    });
+    save(1);
+  }
+  // If we're in auto mode and timer stopped, resume
+  if(S.t.auto&&!S.t.run){
+    S.t.auto=false;
+    S.t.at='NOW';
+    S.t.run=true;
+    save(1);
+  }
+  // Check for match end conditions
   if(!endDone&&/FINALSCORE|FULLTIME|VICTORY|DEFEAT|GAMEOVER|MATCHENDED|MATCHCOMPLETE/.test(T)&&(S.a.s+S.b.s>0||S.t.base<30))endMatch();
 }
 async function endMatch(){
@@ -263,7 +297,7 @@ async function endMatch(){
 }
 async function ocrLoop(){
   if(!ocrOn)return;
-  try{var W=vEl.videoWidth,H=vEl.videoHeight;if(W){
+  try{var W=vEl.videoHeight,H=vEl.videoHeight;if(W){
     var t1=(await ocrD.recognize(prep(vEl,W*.3,0,W*.4,H*.14,3))).data.text.replace(/\s+/g,' ');hudRead(t1);
     if(tk++%2===0){var c=document.createElement('canvas'),k=Math.min(1,1000/W);c.width=W*k;c.height=H*k;c.getContext('2d').drawImage(vEl,0,0,c.width,c.height);handle((await ocrW.recognize(c)).data.text)}
   }}catch(e){}
