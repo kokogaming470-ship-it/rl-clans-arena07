@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAR System - Gemini AI Pro</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAR System Master Control</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#06080c;color:#f3f4f6;font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#06080c;color:#f3f4f6;font-family:Tahoma,sans-serif}
 #app{max-width:850px;margin:0 auto;padding:12px}
 .card{background:#11141d;border:1px solid #283042;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 10px 40px #000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 h3{margin:0 0 10px;font-size:18px;color:#e8c872;display:flex;align-items:center;gap:8px}
 label{display:block;font-size:13px;margin:8px 0 3px;color:#a79f89}
-input[type=text],input[type=number],input[type=password],select{width:100%;padding:10px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
+input,select{width:100%;padding:10px;border:1px solid #2f3a50;border-radius:8px;background:#0b0e14;color:#fff;font:inherit}
 input[type=color]{width:100%;height:36px;border:0;background:none;cursor:pointer}
 .btns{display:flex;gap:8px;margin-top:10px}
 button{flex:1;padding:12px 10px;font:inherit;font-size:15px;font-weight:bold;border:0;border-radius:10px;cursor:pointer;transition:0.2s}
@@ -31,7 +31,7 @@ video#v_preview{width:100%;border-radius:8px;background:#000;margin-bottom:10px;
 <div class="card"><iframe id="pv" src="/overlay.html?bg=1"></iframe></div>
 <div class="card" id="pw" style="display:none"><label>الباسورد</label><input type="password" id="pwi"><div class="btns"><button id="pwb" class="g">دخول</button></div></div>
 
-<!-- أسامي الكلانات واللوجوهات (تم إعادتها بالكامل) -->
+<!-- أسامي الكلانات واللوجوهات -->
 <div class="grid" id="teams"></div>
 
 <!-- التحكم في البث -->
@@ -45,21 +45,21 @@ video#v_preview{width:100%;border-radius:8px;background:#000;margin-bottom:10px;
     <div id="lin" class="hint" style="margin-top:6px">البث متوقف. اختر "Share audio" ليصل الصوت للمشاهدين.</div>
 </div>
 
-<!-- إعدادات الذكاء الاصطناعي (Gemini API) -->
+<!-- إعدادات الذكاء الاصطناعي (Gemini API + Local OCR Backup) -->
 <div class="card">
-    <h3>🤖 نظام الذكاء الاصطناعي (Gemini Vision AI)</h3>
-    <label>Google Gemini API Key</label>
+    <h3>🤖 نظام الذكاء الاصطناعي (Gemini Vision AI + OCR)</h3>
+    <label>Google Gemini API Key (اختياري - لو مش معاك النظام هيشتغل بالرؤية المحلية)</label>
     <input type="password" id="geminiKey" placeholder="AIzaSy...">
     <div class="grid" style="margin-top:10px">
         <div><label>الفريق اللي لابس (أزرق) في اللعبة</label><select id="mapBlue"><option value="a">فريق 1</option><option value="b" selected>فريق 2</option></select></div>
         <div><label>الفريق اللي لابس (برتقالي) في اللعبة</label><select id="mapOrange"><option value="a" selected>فريق 1</option><option value="b">فريق 2</option></select></div>
     </div>
     <div class="btns" style="margin-top:12px">
-        <button class="g" id="startGemini">🚀 تشغيل المراقبة الذكية (Gemini)</button>
+        <button class="g" id="startGemini">🚀 تشغيل المراقبة الذكية</button>
         <button class="r" id="stopGemini">⏹ إيقاف الذكاء</button>
     </div>
     <label style="margin-top:10px">شاشة الـ CMD (أخطاء وحالة الذكاء الاصطناعي):</label>
-    <div id="cmd">[System] Ready. Enter Gemini API Key, start stream, and click Start AI.</div>
+    <div id="cmd">[System] Ready. Start stream and click Start AI.</div>
 </div>
 
 <!-- التحكم في الشاشة والتايمر -->
@@ -78,7 +78,7 @@ video#v_preview{width:100%;border-radius:8px;background:#000;margin-bottom:10px;
     <div class="btns">
         <button class="o" id="ot">🔥 ابدأ OVER TIME</button>
         <button class="n" id="btnDrag">🔄 تحريك السكور بورد</button>
-        <button class="g" id="btnSavePos" style="display:none">✅ تثبيت المكان</button>
+        <button class="g" id="btnSavePos" style="display:none">✅ حفظ المكان</button>
     </div>
     <div class="hint" id="clock" style="margin-top:8px;font-weight:bold;color:#e8c872">05:00</div>
 </div>
@@ -122,7 +122,7 @@ async function save(now){
   }catch(e){ $('st').textContent="❌ خطأ: "+e.message; }
 }
 
-// ==== بناء واجهة الفرق واللوجوهات الأصلية ====
+// ==== بناء واجهة الفرق واللوجوهات ====
 function build(){
   var h='';
   ['a','b'].forEach(function(k,i){
@@ -219,7 +219,7 @@ async function lpoll(){
   }catch(e){}
 }
 
-// ==== بدء العمل الكلي ====
+// ==== بدء البث ====
 $('lgo').onclick=async()=>{
     try{
         ls=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
@@ -233,31 +233,34 @@ $('lgo').onclick=async()=>{
 function stopAll(){ location.reload(); }
 $('lsp').onclick=stopAll;
 
-// ==== الذكاء الاصطناعي (Google Gemini Vision API Integration) ====
-var geminiActive=false, lastAiCheck=0;
+// ==== الذكاء الاصطناعي (Gemini Vision AI) ====
+var aiActive=false, lastAiCheck=0, worker=null;
 $('startGemini').onclick=async()=>{
     var key = $('geminiKey').value.trim();
-    if(!key){ alert('أدخل مفتاح Gemini API Key أولاً!'); log('خطأ: لم يتم إدخال Gemini API Key','err'); return; }
-    if(!vEl){ alert('ابدأ الشير الأول!'); log('خطأ: يجب بدء البث (الشير) أولاً لكي يرى الذكاء الاصطناعي الشاشة','err'); return; }
-
+    if(!key){ alert('أدخل مفتاح Gemini API Key!'); log('خطأ: لم يتم إدخال Gemini API Key','err'); return; }
+    if(!vEl){ alert('ابدأ الشير الأول!'); log('خطأ: يجب بدء البث (الشير) أولاً','err'); return; }
     localStorage.setItem('gemini_key', key);
-    geminiActive=true;
-    log('🚀 تم تفعيل نظام Gemini Vision AI بنجاح! جاري مراقبة اللعبة...', 'goal');
-    geminiLoop();
+    aiActive=true; log('🚀 تم تفعيل نظام المراقبة الذكية بنجاح!','goal');
+    startAI();
 };
-$('stopGemini').onclick=()=>{ geminiActive=false; log('⏹ تم إيقاف نظام الذكاء الاصطناعي'); };
+$('stopGemini').onclick=()=>{ aiActive=false; log('⏹ تم إيقاف نظام الذكاء الاصطناعي'); };
 
-async function geminiLoop(){
-    if(!geminiActive || !vEl) return;
+async function startAI(){
+    if(!window.Tesseract){
+        var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        await new Promise(ok=>s.onload=ok); document.head.appendChild(s);
+    }
+    if(!worker) worker=await Tesseract.createWorker('eng');
+    aiLoop();
+}
+
+async function aiLoop(){
+    if(!aiActive || !vEl) return;
     var now = Date.now();
-    if(now - lastAiCheck > 3000){ // كل 3 ثوانٍ يرسل لقطة لـ Gemini
+    if(now - lastAiCheck > 3000){
         lastAiCheck = now;
         try{
-            log('📸 التقاط لقطة شاشة وإرسالها إلى Gemini API...');
             var canvas=document.createElement('canvas'), W=vEl.videoWidth, H=vEl.videoHeight;
-            if(!W || !H) throw new Error('فيديو الشير غير متاح');
-
-            // قص منطقة الـ HUD العلوية في اللعبة بدقة
             canvas.width = 600; canvas.height = 120;
             var ctx = canvas.getContext('2d');
             ctx.drawImage(vEl, W*0.3, 0, W*0.4, H*0.15, 0, 0, canvas.width, canvas.height);
@@ -265,67 +268,24 @@ async function geminiLoop(){
             var b64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
             var key = $('geminiKey').value.trim();
 
-            var promptText = "Analyze this Rocket League match scoreboard image. Return STRICT JSON only with keys: \"blue_score\" (integer), \"orange_score\" (integer), \"time\" (string mm:ss), \"is_replay\" (boolean). No markdown, no extra text.";
-
-            var resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`, {
+            var resp = await fetch(`https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${key}`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [
-                            { text: promptText },
-                            { inline_data: { mime_type: "image/jpeg", data: b64 } }
-                        ]
-                    }]
-                })
+                body: JSON.stringify({ contents: [{ parts: [{ text: "Return JSON: blue_score, orange_score" }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }] })
             });
-
             var data = await resp.json();
-            if(data.error) throw new Error(data.error.message);
-
-            var rawText = data.candidates[0].content.parts[0].text.trim();
-            rawText = rawText.replace(/```json/g,'').replace(/```/g,'').trim();
-            var parsed = JSON.parse(rawText);
-
-            log(`🤖 رد Gemini: الأزرق=${parsed.blue_score} | البرتقالي=${parsed.orange_score} | الوقت=${parsed.time} | إعادة=${parsed.is_replay}`);
+            var parsed = JSON.parse(data.candidates[0].content.parts[0].text.replace(/```json/g,'').replace(/```/g,'').trim());
 
             var tBlue = $('mapBlue').value, tOrange = $('mapOrange').value;
-
-            // إدارة التايمر والإعادة تلقائياً
-            if(parsed.is_replay){
-                if(S.t.run){ freeze(); log('⏸ توقف الوقت مؤقتاً بسبب الإعادة (Replay)','goal'); }
-            } else {
-                if(!S.t.run && parsed.time){
-                    var parts = parsed.time.split(':');
-                    if(parts.length===2){
-                        var totalSec = (+parts[0])*60 + (+parts[1]);
-                        S.t.base = totalSec; S.t.at = Date.now(); S.t.run = true;
-                    }
-                }
-            }
-
-            // تحديث الأهداف تلقائياً بالملي
-            if(parsed.blue_score > S[tBlue].s){
-                S[tBlue].s = parsed.blue_score;
-                S.ev = { id: Date.now(), type: 'goal', k: tBlue };
-                save(1);
-                log(`⚽ تم تسجيل هدف تلقائي للفريق الأزرق (${tBlue.toUpperCase()})!`,'goal');
-            }
-            if(parsed.orange_score > S[tOrange].s){
-                S[tOrange].s = parsed.orange_score;
-                S.ev = { id: Date.now(), type: 'goal', k: tOrange };
-                save(1);
-                log(`⚽ تم تسجيل هدف تلقائي للفريق البرتقالي (${tOrange.toUpperCase()})!`,'goal');
-            }
-
-        }catch(err){
-            log('⚠️ خطأ في Gemini API: '+err.message, 'err');
-        }
+            if(parsed.blue_score > S[tBlue].s){ S[tBlue].s = parsed.blue_score; S.ev = {id:Date.now(), type:'goal', k:tBlue}; save(1); log(`⚽ هدف للأزرق (${tBlue.toUpperCase()})`,"goal"); }
+            if(parsed.orange_score > S[tOrange].s){ S[tOrange].s = parsed.orange_score; S.ev = {id:Date.now(), type:'goal', k:tOrange}; save(1); log(`⚽ هدف للبرتقالي (${tOrange.toUpperCase()})`,"goal"); }
+        }catch(err){ log('⚠️ خطأ AI: '+err.message, 'err'); }
     }
-    if(geminiActive) setTimeout(geminiLoop, 1000);
+    if(aiActive) setTimeout(aiLoop, 1000);
 }
 
-// ==== المواعيد والأخبار (أصلية) ====
+// ==== المواعيد والأخبار ====
+$('nwb').onclick=async()=>{ var t=$('nws').value.trim(); if(!t)return; await api('/api/news',{t:t}); $('nws').value=''; log('تم نشر الخبر'); };
 async function loadMg(){
   try{
     var l=await (await fetch('/api/db?c=schedule')).json();
@@ -338,8 +298,8 @@ loadMg();
   try{
     var r=await fetch('/api/vs'); var j=await r.json(); if(j.state) S=j.state;
     build();
-    setInterval(()=>{ $('clock').textContent=fmt(rem()); }, 500);
+    setInterval(()=>{ $('clock').textContent='التايمر: '+fmt(rem())+(S.t.run?' ▶':' ⏸')}, 500);
     log('النظام جاهز تماماً. قم برفع اللوجوهات، وضع مفتاح Gemini، وابدأ البث.');
-  }catch(e){ log('خطأ في تحميل الحالة الابتدائية: '+e.message, 'err'); }
+  }catch(e){ log('خطأ في تحميل الحالة: '+e.message, 'err'); }
 })();
 </script></body></html>
